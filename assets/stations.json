@@ -1,0 +1,101 @@
+[
+  {
+    "id": "ru-radio-record",
+    "name": "Radio Record",
+    "country": "Россия",
+    "genre": "танцевальная музыка",
+    "streamUrl": "https://radiorecord.hostingradio.ru/rr_main96.aacp",
+    "logoUrl": "https://www.radiorecord.ru/icons/logo300-300.jpg",
+    "homepageUrl": "https://www.radiorecord.ru/",
+    "sourceNote": "Публичный эфир Radio Record в инфраструктуре hostingradio.ru.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "ru-dfm",
+    "name": "DFM",
+    "country": "Россия",
+    "genre": "поп и танцевальная музыка",
+    "streamUrl": "https://dfm.hostingradio.ru/dfm96.aacp",
+    "logoUrl": "https://dfm.ru/apple-icon.png",
+    "homepageUrl": "https://dfm.ru/",
+    "sourceNote": "Публичный эфир DFM в инфраструктуре hostingradio.ru.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "ru-europa-plus",
+    "name": "Европа Плюс",
+    "country": "Россия",
+    "genre": "поп",
+    "streamUrl": "https://ep256.hostingradio.ru:8052/europaplus256.mp3",
+    "logoUrl": "https://europaplus.ru/_nuxt/europalogo.DPNCphUu.png",
+    "homepageUrl": "https://europaplus.ru/",
+    "sourceNote": "Публичный MP3-эфир Европы Плюс в инфраструктуре hostingradio.ru.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "ru-nashe-radio",
+    "name": "НАШЕ Радио",
+    "country": "Россия",
+    "genre": "русский рок",
+    "streamUrl": "https://nashe1.hostingradio.ru/nashe-128.mp3",
+    "logoUrl": "https://www.nashe.ru/favicons/apple-touch-icon.png",
+    "homepageUrl": "https://www.nashe.ru/",
+    "sourceNote": "Публичный MP3-эфир НАШЕго Радио в инфраструктуре hostingradio.ru.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "ru-mayak",
+    "name": "Радио Маяк",
+    "country": "Россия",
+    "genre": "разговорное",
+    "streamUrl": "https://icecast-vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps",
+    "logoUrl": "https://cdn.smotrim.ru/photobank/prod/small/901/584/5.png",
+    "homepageUrl": "https://radiomayak.ru/",
+    "sourceNote": "Публичный MP3-эфир ВГТРК через icecast-vgtrk.cdnvideo.ru.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "ru-vesti-fm",
+    "name": "Вести FM",
+    "country": "Россия",
+    "genre": "новости и разговорное",
+    "streamUrl": "https://icecast-vgtrk.cdnvideo.ru/vestifm_mp3_192kbps",
+    "logoUrl": "https://cdn.smotrim.ru/photobank/prod/small/901/585/0.png",
+    "homepageUrl": "https://radiovesti.ru/",
+    "sourceNote": "Публичный MP3-эфир ВГТРК через icecast-vgtrk.cdnvideo.ru.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "us-somafm-groove-salad",
+    "name": "SomaFM Groove Salad",
+    "country": "США",
+    "genre": "ambient и downtempo",
+    "streamUrl": "https://ice1.somafm.com/groovesalad-128-mp3",
+    "logoUrl": "https://somafm.com/logos/400/groovesalad400.png",
+    "homepageUrl": "https://somafm.com/groovesalad/",
+    "sourceNote": "Официальный MP3-поток из списка прямых ссылок SomaFM.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "us-radio-paradise-main",
+    "name": "Radio Paradise Main Mix",
+    "country": "США",
+    "genre": "эклектика и рок",
+    "streamUrl": "https://stream.radioparadise.com/mp3-192",
+    "logoUrl": "https://radioparadise.com/apple-touch-icon.png",
+    "homepageUrl": "https://radioparadise.com/",
+    "sourceNote": "Официальный публичный MP3-поток Radio Paradise.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  },
+  {
+    "id": "ch-swiss-jazz",
+    "name": "Radio Swiss Jazz",
+    "country": "Швейцария",
+    "genre": "джаз",
+    "streamUrl": "https://stream.srg-ssr.ch/m/rsj/mp3_128",
+    "logoUrl": "https://www.radioswissjazz.ch/social-media/rsj-web.png",
+    "homepageUrl": "https://www.radioswissjazz.ch/",
+    "sourceNote": "Публичный MP3-поток швейцарской SRG SSR.",
+    "verifiedAtUtc": "2026-09-23T00:00:00Z"
+  }
+]

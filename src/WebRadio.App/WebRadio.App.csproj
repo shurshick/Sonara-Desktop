@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <SonaraSdkVersion Condition="'$(SonaraSdkVersion)' == ''">10.0.26100.0</SonaraSdkVersion>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>WebRadio.App</RootNamespace>
+    <Product>Sonara</Product>
+    <AssemblyTitle>Sonara</AssemblyTitle>
+    <Description>Sonara — интернет-радио</Description>
+    <ApplicationIcon>..\..\assets\sonara-0.6.2.ico</ApplicationIcon>
+    <Platforms>AnyCPU;x86;x64</Platforms>
+    <RuntimeIdentifiers>win7-x86;win7-x64</RuntimeIdentifiers>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WebRadio.Core\WebRadio.Core.csproj" />
+    <ProjectReference Include="..\WebRadio.Infrastructure\WebRadio.Infrastructure.csproj" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="Windows" HintPath="$(MSBuildProgramFiles32)\Windows Kits\10\UnionMetadata\$(SonaraSdkVersion)\Windows.winmd" Private="false" />
+    <Reference Include="System.Runtime.WindowsRuntime" HintPath="$(SystemRoot)\Microsoft.NET\Framework\v4.0.30319\System.Runtime.WindowsRuntime.dll" Private="false" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="6.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\assets\sonara-catalog.json" Link="assets\sonara-catalog.json"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\..\assets\sonara-rankings.json" Link="assets\sonara-rankings.json"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <EmbeddedResource Include="..\..\assets\station-logos\*.png;..\..\assets\station-logos\*.jpg" LogicalName="StationLogos.%(Filename)%(Extension)" />
+    <Resource Include="..\..\assets\sonara-symbol.png" Link="Assets\sonara-symbol.png" />
+    <Content Include="..\..\assets\sonara-0.6.2.ico" Link="assets\sonara-0.6.2.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\assets\stations.json" Link="assets\stations.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\assets\web-radio-catalog.json" Link="assets\web-radio-catalog.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

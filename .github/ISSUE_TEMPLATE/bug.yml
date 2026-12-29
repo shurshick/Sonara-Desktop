@@ -1,0 +1,25 @@
+﻿name: Ошибка
+description: Сообщить о проблеме Sonara Desktop
+body:
+  - type: markdown
+    attributes:
+      value: Не прикладывайте базу, закрытые ссылки, пароли или полный журнал.
+  - type: input
+    id: version
+    attributes:
+      label: Версия Sonara, Windows и тип сборки
+      placeholder: 0.8.1, Windows 11 x64, Portable
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить ошибку
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что произошло и чего вы ожидали
+    validations:
+      required: true

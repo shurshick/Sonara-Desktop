@@ -1,0 +1,309 @@
+﻿<Window x:Class="WebRadio.App.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:WebRadio.App" Title="Sonara" Icon="/Assets/sonara-symbol.png" Width="1120" Height="780" MinWidth="560" MinHeight="600"
+ WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBrush}">
+ <Window.Resources>
+  <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  <Style x:Key="CatalogFilter" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+   <Setter Property="TextSearch.TextPath" Value="Label" /><Setter Property="MinHeight" Value="36" />
+   <Setter Property="ItemTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{DynamicResource CardBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+   <Setter Property="Padding" Value="11,5" /><Setter Property="Margin" Value="0,0,6,6" />
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+   <Setter Property="Padding" Value="12,9" /><Setter Property="Margin" Value="0,0,0,2" />
+   <Setter Property="Background" Value="Transparent" />
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource SelectedBrush}" /></Trigger></Style.Triggers>
+  </Style>
+  <LinearGradientBrush x:Key="Spectrum" StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#3846FC" Offset="0"/><GradientStop Color="#7642FF" Offset="0.48"/><GradientStop Color="#C42BE4" Offset="1"/></LinearGradientBrush>
+  <Style TargetType="Button" x:Key="Glyph" BasedOn="{StaticResource NavigationButton}">
+   <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="Normal"/>
+   <Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+   <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource MarkBrush}"/><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Side" TargetType="Button" BasedOn="{StaticResource NavigationButton}">
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Margin" Value="0,2"/><Setter Property="Height" Value="43"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border CornerRadius="11" Background="{TemplateBinding Background}" Padding="12,0" BorderThickness="1" BorderBrush="Transparent" x:Name="Tile">
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
+        <TextBlock FontFamily="Segoe MDL2 Assets" FontWeight="Normal" FontSize="18" Width="20" VerticalAlignment="Center" TextAlignment="Center" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}"/>
+        <TextBlock Text="{TemplateBinding Content}" Margin="12,0,0,0" Foreground="{TemplateBinding Foreground}"/>
+       </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource MarkBrush}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource MarkBrush}"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid x:Name="LayoutRoot" UseLayoutRounding="True">
+ <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+ <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <Border x:Name="Rail" Width="196" Background="{DynamicResource PanelBrush}" Padding="10,14" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource BorderBrush}">
+  <DockPanel>
+   <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,24">
+    <Image Source="/Assets/sonara-symbol.png" Width="42" Height="42"/>
+    <TextBlock Text="Sonara" FontSize="24" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+   </StackPanel>
+   <Button DockPanel.Dock="Bottom" Tag="&#xE710;" ToolTip="Добавить станцию" Content="Добавить" Command="{Binding AddCustomCommand}" Style="{StaticResource Side}" Background="{DynamicResource CardBrush}" Foreground="{DynamicResource MarkBrush}"/>
+   <StackPanel>
+   <Button Tag="&#xE93C;" ToolTip="Каталог" Content="Каталог" Command="{Binding AllStationsCommand}" ><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Side}"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding CurrentSection}" Value="All"><Setter Property="Background" Value="{StaticResource Spectrum}"/><Setter Property="Foreground" Value="White"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Tag="&#xEB51;" ToolTip="Избранное" Content="Избранное" Command="{Binding FavoritesSectionCommand}" ><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Side}"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding CurrentSection}" Value="Favorites"><Setter Property="Background" Value="{StaticResource Spectrum}"/><Setter Property="Foreground" Value="White"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Tag="&#xE81C;" ToolTip="История" Content="История" Command="{Binding HistorySectionCommand}" ><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Side}"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding CurrentSection}" Value="History"><Setter Property="Background" Value="{StaticResource Spectrum}"/><Setter Property="Foreground" Value="White"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Tag="&#xE8B7;" ToolTip="Мои станции" Content="Мои станции" Command="{Binding CustomSectionCommand}" ><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Side}"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding CurrentSection}" Value="Custom"><Setter Property="Background" Value="{StaticResource Spectrum}"/><Setter Property="Foreground" Value="White"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+    <Border Height="1" Margin="8,16" Background="{DynamicResource BorderBrush}"/>
+    <Button Style="{StaticResource Side}" Tag="&#xE8F1;" Content="Группы" ToolTip="Группы и порядок" Click="OpenGroups"/>
+    <Button Style="{StaticResource Side}" Tag="&#xE9D9;" Content="Статистика" ToolTip="Статистика" Click="OpenStats"/>
+   </StackPanel>
+  </DockPanel>
+ </Border>
+ <Grid Grid.Column="1" x:Name="Body" Margin="24,16,24,8">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+  <Border CornerRadius="16" Margin="0,0,0,14" x:Name="Hero" Height="92">
+   <Border.Background><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.7"><GradientStop Color="#222588" Offset="0"/><GradientStop Color="#5136E6" Offset="0.36"/><GradientStop Color="#9125D9" Offset="0.65"/><GradientStop Color="#292081" Offset="1"/></LinearGradientBrush></Border.Background>
+   <Grid>
+    <Viewbox Stretch="Fill" IsHitTestVisible="False">
+     <Canvas Width="900" Height="100" ClipToBounds="True">
+      <Canvas.Resources><LinearGradientBrush x:Key="Waves" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#002F59FC" Offset="0"/><GradientStop Color="#0CEBFF" Offset=".31"/><GradientStop Color="#C0FEFF" Offset=".47"/><GradientStop Color="#FF60EA" Offset=".68"/><GradientStop Color="#009D40FD" Offset="1"/></LinearGradientBrush></Canvas.Resources>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,88 C298,94 356,-73 492,36 S650,-12 735,28 S833,90 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,87 C298,92 356,-68 492,38 S650,-9 735,29 S833,87 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,86 C298,90 356,-63 492,40 S650,-6 735,30 S833,84 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,85 C298,88 356,-58 492,42 S650,-3 735,31 S833,81 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,84 C298,86 356,-53 492,44 S650,0 735,32 S833,78 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,83 C298,84 356,-48 492,46 S650,3 735,33 S833,75 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,82 C298,82 356,-43 492,48 S650,6 735,34 S833,72 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,81 C298,80 356,-38 492,50 S650,9 735,35 S833,69 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,80 C298,78 356,-33 492,52 S650,12 735,36 S833,66 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,79 C298,76 356,-28 492,54 S650,15 735,37 S833,63 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,78 C298,74 356,-23 492,56 S650,18 735,38 S833,60 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,77 C298,72 356,-18 492,58 S650,21 735,39 S833,57 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,76 C298,70 356,-13 492,60 S650,24 735,40 S833,54 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,75 C298,68 356,-8 492,62 S650,27 735,41 S833,51 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,74 C298,66 356,-3 492,64 S650,30 735,42 S833,48 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,73 C298,64 356,2 492,66 S650,33 735,43 S833,45 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,72 C298,62 356,7 492,68 S650,36 735,44 S833,42 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,71 C298,60 356,12 492,70 S650,39 735,45 S833,39 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,70 C298,58 356,17 492,72 S650,42 735,46 S833,36 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,69 C298,56 356,22 492,74 S650,45 735,47 S833,33 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,68 C298,54 356,27 492,76 S650,48 735,48 S833,30 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,67 C298,52 356,32 492,78 S650,51 735,49 S833,27 900,70"/>
+      <Path Stroke="{StaticResource Waves}" StrokeThickness="1.15" Opacity=".8" Data="M190,66 C298,50 356,37 492,80 S650,54 735,50 S833,24 900,70"/>
+     </Canvas>
+    </Viewbox>
+    <DockPanel Margin="16,0,12,0">
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+<Button Style="{StaticResource Glyph}" Content="&#xE72C;" ToolTip="Обновить каталог" AutomationProperties.Name="Обновить каталог" Command="{Binding RefreshCommand}" Foreground="White" Background="#380B0C44" Margin="4,0,0,0"/>
+<Button Style="{StaticResource Glyph}" Content="&#xE706;" ToolTip="Сменить тему" AutomationProperties.Name="Сменить тему" Click="ToggleTheme" Foreground="White" Background="#380B0C44" Margin="4,0,0,0"/>
+<Button Style="{StaticResource Glyph}" Content="&#xE713;" ToolTip="Настройки" AutomationProperties.Name="Настройки" Command="{Binding SettingsCommand}" Foreground="White" Background="#380B0C44" Margin="4,0,0,0"/>
+<Button Style="{StaticResource Glyph}" Content="&#xE946;" ToolTip="О приложении" AutomationProperties.Name="О приложении" Click="OnAbout" Foreground="White" Background="#380B0C44" Margin="4,0,0,0"/>
+     </StackPanel>
+     <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="{Binding SectionTitle}" ToolTip="{Binding SectionTitle}" FontWeight="Bold" FontSize="23" Foreground="White" TextTrimming="CharacterEllipsis" MaxWidth="260" HorizontalAlignment="Left"/>
+      <TextBlock FontSize="12" Margin="0,3,0,0" Foreground="#ECEDFF" TextTrimming="CharacterEllipsis" MaxWidth="290" HorizontalAlignment="Left">
+       <TextBlock.Style><Style TargetType="TextBlock">
+        <Setter Property="Text" Value="{Binding ResultSummary}"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsSettingsOpen}" Value="True"><Setter Property="Text" Value="Интерфейс и воспроизведение"/></DataTrigger></Style.Triggers>
+       </Style></TextBlock.Style>
+      </TextBlock>
+     </StackPanel>
+    </DockPanel>
+   </Grid>
+  </Border>
+  <Border Grid.Row="1">
+   <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding IsSettingsOpen}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,8">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.52*" /><ColumnDefinition Width="1.98*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+     <ComboBox Tag="country" ToolTip="Страна" AutomationProperties.Name="Страна" TargetUpdated="OnFilterOptionsUpdated" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding CountryOptions, NotifyOnTargetUpdated=True}" SelectedIndex="{Binding CountryFilterIndex, Mode=TwoWay}" Margin="0,0,8,0" />
+     <ComboBox Grid.Column="1" Tag="genre" ToolTip="Жанр / тег" AutomationProperties.Name="Жанр / тег" TargetUpdated="OnFilterOptionsUpdated" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding GenreOptions, NotifyOnTargetUpdated=True}" SelectedIndex="{Binding GenreFilterIndex, Mode=TwoWay}" Margin="0,0,8,0" />
+     <ComboBox Grid.Column="2" ToolTip="Минимальный битрейт" AutomationProperties.Name="Минимальный битрейт" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding BitrateOptions}" SelectedValuePath="Value" SelectedValue="{Binding MinimumBitrate, Mode=TwoWay}" Margin="0,0,8,0" />
+     <ComboBox Grid.Column="3" ToolTip="Сортировка" AutomationProperties.Name="Сортировка" SelectedIndex="{Binding SortMode}" MinHeight="36" Margin="0,0,8,0"><ComboBoxItem><TextBlock Text="Порядок" TextTrimming="CharacterEllipsis" /></ComboBoxItem><ComboBoxItem><TextBlock Text="По голосам" /></ComboBoxItem><ComboBoxItem><TextBlock Text="По кликам" /></ComboBoxItem><ComboBoxItem><TextBlock Text="Популярные"/></ComboBoxItem><ComboBoxItem><TextBlock Text="Подборки по жанрам" TextTrimming="CharacterEllipsis"/></ComboBoxItem></ComboBox>
+<Button Style="{StaticResource Glyph}" Content="&#xE777;" ToolTip="Сбросить фильтры" AutomationProperties.Name="Сбросить фильтры" Command="{Binding ResetFiltersCommand}" Grid.Column="4" Background="{DynamicResource CardBrush}"/>
+    </Grid>
+    <Grid Grid.Row="1" Height="40">
+     <TextBox x:Name="SearchBox" Padding="38,4,42,4" VerticalContentAlignment="Center" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Поиск по названию или тегу"/>
+     <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="13,0" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+     <TextBlock Text="Поиск по названию или тегу    ·    Ctrl+F" Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="40,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text.Length, ElementName=SearchBox}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+<Button Style="{StaticResource Glyph}" Content="&#xE711;" ToolTip="Очистить поиск" AutomationProperties.Name="Очистить поиск" Command="{Binding ClearSearchCommand}" HorizontalAlignment="Right" FontSize="12"/>
+    </Grid>
+    <StackPanel Grid.Row="2" Margin="0,6">
+     <DockPanel Height="30">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Visibility="{Binding HasMultiplePages, Converter={StaticResource BoolToVisibility}}">
+       <Button Content="&#xE76B;" FontSize="12" ToolTip="Предыдущая страница" Command="{Binding PreviousPageCommand}" Style="{StaticResource Glyph}" Padding="6,1" MinHeight="26" Margin="0" />
+       <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="4,0,10,0" FontSize="11" />
+       <Button Content="&#xE76C;" FontSize="12" ToolTip="Следующая страница" Command="{Binding NextPageCommand}" Style="{StaticResource Glyph}" Padding="6,1" MinHeight="26" Margin="0" />
+      </StackPanel>
+      <TextBlock Text="{Binding CatalogStatus}" ToolTip="{Binding CatalogStatus}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+     <ProgressBar Height="3" IsIndeterminate="True" Visibility="{Binding IsRefreshing, Converter={StaticResource BoolToVisibility}}" />
+    </StackPanel>
+    <ListBox x:Name="StationList" Grid.Row="3" MouseDoubleClick="OnStationDoubleClick" ItemsSource="{Binding Stations}" SelectedItem="{Binding SelectedStation}" Background="Transparent" BorderThickness="0"
+      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+     <ListBox.ItemTemplate><DataTemplate>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+       <DockPanel VerticalAlignment="Center">
+        <local:StationLogo Tag="{Binding}" Width="42" Height="42" Margin="0,0,12,0" MouseLeftButtonUp="PlayRow" Cursor="Hand"/>
+        <TextBlock DockPanel.Dock="Right" Margin="10,0,14,0" Text="{Binding AudioDetails}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+        <StackPanel><TextBlock Text="{Binding Name}" Cursor="Hand" MouseLeftButtonUp="PlayRow" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding DisplayDetails}" Margin="0,2,0,0" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" FontSize="13" />
+       </StackPanel></DockPanel>
+       <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <Button Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="0" ToolTip="Избранное">
+         <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Glyph}"><Setter Property="Content" Value="&#xEB51;" /><Style.Triggers><DataTrigger Binding="{Binding IsFavorite}" Value="True"><Setter Property="Content" Value="&#xEB52;" /><Setter Property="Foreground" Value="{DynamicResource MarkBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style>
+        </Button>
+<Button Style="{StaticResource Glyph}" Content="&#xE71B;" ToolTip="Адреса потока" AutomationProperties.Name="Адреса потока" Command="{Binding DataContext.EditStreamsCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+        <StackPanel Orientation="Horizontal"><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Source}" Value="custom"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+         <Button Content="&#xE70F;" ToolTip="Изменить" Command="{Binding DataContext.EditCustomCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Glyph}" />
+         <Button Content="&#xE74D;" ToolTip="Удалить" Command="{Binding DataContext.DeleteCustomCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Glyph}" />
+        </StackPanel>
+       </StackPanel>
+      </Grid>
+     </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Grid.Row="3" Text="{Binding EmptyMessage}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}" />
+   </Grid>
+  </Border>
+  <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" CornerRadius="12" Padding="14" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVisibility}}">
+   <Grid>
+    <Grid.Resources><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,6" /><Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+       <DockPanel Background="Transparent">
+        <Border x:Name="Switch" Background="{DynamicResource MutedBrush}" Width="34" Height="20" CornerRadius="10" VerticalAlignment="Center" Margin="0,0,10,0">
+         <Ellipse x:Name="Knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3"/>
+        </Border>
+        <ContentPresenter VerticalAlignment="Center"/>
+       </DockPanel>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Switch" Property="Background" Value="{StaticResource Spectrum}"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Switch" Property="BorderThickness" Value="1"/><Setter TargetName="Switch" Property="BorderBrush" Value="{DynamicResource TextBrush}"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter></Style></Grid.Resources>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+    <Grid Grid.Row="1">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+     <StackPanel>
+      <CheckBox IsChecked="{Binding LightTheme}"><TextBlock Text="Светлая тема" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding CloseToTray}"><TextBlock Text="Сворачивать в трей при закрытии окна" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding RememberWindowPlacement}"><TextBlock Text="Запоминать положение окна" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="Перенос станций" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,6" />
+      <Button Content="Плейлисты и копии" Click="OnTransfer" HorizontalAlignment="Left" MinHeight="36" Padding="14,6" />
+     </StackPanel>
+     <Border Grid.Column="1" Width="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,4" />
+     <StackPanel Grid.Column="2">
+      <CheckBox IsChecked="{Binding AutoReconnect}" ToolTip="Два повтора подключения на каждый адрес потока"><TextBlock Text="Переподключаться автоматически" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding AutoNext}" ToolTip="После отказа всех адресов перейти к следующей станции через 10 секунд"><TextBlock Text="Следующая станция при ошибке через 10 секунд" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding UpdateRadioBrowser}"><TextBlock Text="Обновлять станции из Radio Browser" TextWrapping="Wrap" /></CheckBox>
+     </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+     <Button Content="Вернуться" Command="{Binding SettingsCommand}" MinHeight="36" Padding="14,6" Margin="0,0,8,0" />
+     <Button Content="Выход" Command="{Binding ExitCommand}" Style="{StaticResource NavigationButton}" MinHeight="36" Padding="14,6" Margin="0" />
+    </StackPanel>
+   </Grid>
+  </Border>
+ </Grid>
+ <Border Grid.Row="1" Grid.ColumnSpan="2" Padding="16,10" Background="{DynamicResource PanelBrush}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+  <StackPanel>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel x:Name="Now" VerticalAlignment="Center">
+     <local:StationLogo Tag="{Binding DisplayStation}" Width="48" Height="48" Margin="0,0,10,0"/>
+     <StackPanel VerticalAlignment="Center">
+      <DockPanel>
+     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Height="20" Margin="0,0,8,0">
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding State}" Value="Playing"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <StackPanel.Resources><Style TargetType="Rectangle">
+       <Setter Property="Width" Value="3"/><Setter Property="Margin" Value="1,0"/><Setter Property="Fill" Value="{DynamicResource MarkBrush}"/><Setter Property="VerticalAlignment" Value="Center"/>
+       <Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding State}" Value="Playing"/><Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/></MultiDataTrigger.Conditions>
+        <MultiDataTrigger.EnterActions><BeginStoryboard Name="Pulse"><Storyboard><DoubleAnimation Storyboard.TargetProperty="Height" To="18" Duration="0:0:0.45" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard></MultiDataTrigger.EnterActions>
+        <MultiDataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Pulse"/></MultiDataTrigger.ExitActions>
+       </MultiDataTrigger></Style.Triggers></Style></StackPanel.Resources>
+      <Rectangle Height="5"/><Rectangle Height="14"/><Rectangle Height="9"/><Rectangle Height="3"/>
+     </StackPanel>
+     <TextBlock Text="{Binding CurrentStationName}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DockPanel>
+    <DockPanel>
+     <TextBlock Text="{Binding StatusText}" MaxWidth="156" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0"/>
+     <TextBlock x:Name="Track" Cursor="Hand" Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibility}}" MouseLeftButtonUp="ExpandTrack" Foreground="{DynamicResource MarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </DockPanel>
+     </StackPanel>
+    </DockPanel>
+    <StackPanel x:Name="Transport" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+<Button Style="{StaticResource Glyph}" Content="&#xE892;" ToolTip="Предыдущая станция" AutomationProperties.Name="Предыдущая станция" Command="{Binding PreviousStationCommand}" Foreground="{DynamicResource TextBrush}" FontSize="20"/>
+     <Button Command="{Binding PlayCommand}" ToolTip="{Binding PlayButtonText}" AutomationProperties.Name="{Binding PlayButtonText}" Width="54" Height="54" Margin="7,0" Foreground="White" FontFamily="Segoe MDL2 Assets" FontWeight="Normal" FontSize="21">
+      <Button.Template><ControlTemplate TargetType="Button">
+       <Border x:Name="Disc" CornerRadius="28" Background="{StaticResource Spectrum}">
+        <Grid Width="22" Height="22">
+         <Path x:Name="Start" Data="M5,1 L21,11 5,21 Z" Fill="White"/>
+         <Border x:Name="Stop" Visibility="Collapsed" Width="16" Height="16" CornerRadius="3" Background="White"/>
+        </Grid>
+       </Border>
+       <ControlTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsPlaying}" Value="True"><Setter TargetName="Start" Property="Visibility" Value="Collapsed"/><Setter TargetName="Stop" Property="Visibility" Value="Visible"/></DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Opacity" Value=".83"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Disc" Property="BorderBrush" Value="{DynamicResource MarkBrush}"/><Setter TargetName="Disc" Property="BorderThickness" Value="2"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></Button.Template>
+     </Button>
+<Button Style="{StaticResource Glyph}" Content="&#xE893;" ToolTip="Следующая станция" AutomationProperties.Name="Следующая станция" Command="{Binding NextStationCommand}" Foreground="{DynamicResource TextBrush}" FontSize="20"/>
+    </StackPanel>
+    <StackPanel Grid.Column="2" x:Name="Sound" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+     <Button ToolTip="{Binding FavoriteLabel}" Click="ToggleCurrent" IsEnabled="{Binding HasDisplayStation}" AutomationProperties.Name="{Binding FavoriteLabel}">
+      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Glyph}"><Setter Property="Content" Value="&#xEB51;"/><Style.Triggers><DataTrigger Binding="{Binding FavoriteLabel}" Value="Убрать из избранного"><Setter Property="Foreground" Value="{DynamicResource MarkBrush}"/><Setter Property="Content" Value="&#xEB52;"/></DataTrigger></Style.Triggers></Style></Button.Style>
+     </Button>
+<Button Style="{StaticResource Glyph}" Content="&#xE8C8;" ToolTip="Скопировать адрес потока" AutomationProperties.Name="Скопировать адрес потока" Command="{Binding CopyStreamCommand}" IsEnabled="{Binding HasDisplayStation}" />
+<Button Style="{StaticResource Glyph}" Content="&#xE71B;" ToolTip="Адреса потока" AutomationProperties.Name="Адреса потока" Click="EditCurrent" IsEnabled="{Binding HasDisplayStation}" />
+     <Button ToolTip="{Binding VolumeLabel}" Click="Mute" AutomationProperties.Name="{Binding VolumeLabel}">
+      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Glyph}"><Setter Property="Content" Value="&#xE767;"/><Style.Triggers><DataTrigger Binding="{Binding Volume}" Value="0"><Setter Property="Content" Value="&#xE74F;"/></DataTrigger></Style.Triggers></Style></Button.Style>
+     </Button>
+     <Slider IsMoveToPointEnabled="True" x:Name="Level" Width="96" VerticalAlignment="Center" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="Громкость" ToolTip="{Binding Volume}">
+      <Slider.Template><ControlTemplate TargetType="Slider">
+       <Grid Height="28">
+        <Border Background="{DynamicResource BorderBrush}" Height="5" CornerRadius="3"/>
+        <Track x:Name="PART_Track">
+         <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Height="5" CornerRadius="3" Background="{DynamicResource MarkBrush}"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+         <Track.Thumb><Thumb Width="14" Height="14"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="{DynamicResource MarkBrush}" /></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+         <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+        </Track>
+       </Grid>
+      </ControlTemplate></Slider.Template>
+     </Slider>
+     <Grid Margin="10,0,0,0">
+      <ToggleButton x:Name="SleepTimerButton" Content="{Binding SleepButtonText}" ToolTip="{Binding SleepStatus}" AutomationProperties.Name="Таймер сна" Height="36" MinWidth="76" Padding="10,4" Foreground="{DynamicResource TextBrush}" Background="{DynamicResource CardBrush}" Cursor="Hand">
+       <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="TimerFrame" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TimerFrame" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="TimerFrame" Property="Background" Value="{DynamicResource SelectedBrush}" /></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+      </ToggleButton>
+      <Popup PlacementTarget="{Binding ElementName=SleepTimerButton}" Placement="Top" HorizontalOffset="-260" IsOpen="{Binding IsChecked, ElementName=SleepTimerButton, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+       <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,6" Width="340">
+        <StackPanel>
+         <TextBlock Text="Таймер сна" FontWeight="Bold" Margin="0,0,0,10" />
+         <DockPanel><Button DockPanel.Dock="Right" Content="Запустить" Click="ValidateMinutes" Style="{StaticResource NavigationButton}" MinHeight="36" Margin="10,0,0,0" /><TextBlock DockPanel.Dock="Right" Text="мин" VerticalAlignment="Center" Margin="8,0,0,0" /><TextBox x:Name="Minutes" Text="{Binding SleepMinutes, UpdateSourceTrigger=PropertyChanged}" ToolTip="От 1 до 1440 минут" AutomationProperties.Name="Длительность таймера, минуты" /></DockPanel>
+         <TextBlock Text="{Binding SleepStatus}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,4" TextWrapping="Wrap" />
+         <TextBlock Text="{Binding SleepActionLabel}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+         <CheckBox Content="Выключить Windows по окончании" IsChecked="{Binding ShutdownAfterSleep}" />
+         <TextBlock Text="Подтверждение — при запуске. По окончании Windows выключится автоматически через 30 секунд. Без флажка остановится только радио. Изменения применяются при запуске таймера. Таймер работает в трее; полный выход отменяет его." Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10" />
+         <Button Content="Отменить таймер" Command="{Binding CancelSleepCommand}" Style="{StaticResource NavigationButton}" MinHeight="36" Margin="0" />
+         <Button Content="Отменить выключение Windows" Command="{Binding CancelShutdownCommand}" Style="{StaticResource NavigationButton}" MinHeight="36" Margin="0,8,0,0" Visibility="{Binding ShutdownScheduled, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+       </Border>
+      </Popup>
+     </Grid>
+    </StackPanel>
+   </Grid>
+    <TextBlock ToolTip="{Binding ErrorMessage}" MaxHeight="36" Text="{Binding ErrorMessage}" Foreground="{DynamicResource MarkBrush}" TextWrapping="Wrap" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+    <WrapPanel Visibility="{Binding HasPendingAdvance, Converter={StaticResource BoolToVisibility}}">
+     <Button Content="Стоп" Visibility="{Binding HasPendingAdvance, Converter={StaticResource BoolToVisibility}}" Command="{Binding StopCommand}" Style="{StaticResource NavigationButton}" />
+     <Button Content="{Binding AdvanceLabel}" Command="{Binding AdvanceNowCommand}" Style="{StaticResource NavigationButton}" />
+     <Button Content="Отменить переход" Command="{Binding CancelAdvanceCommand}" Style="{StaticResource NavigationButton}" />
+    </WrapPanel>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>

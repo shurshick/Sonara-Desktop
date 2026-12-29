@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "updated_at": "2026-09-23T00:00:00Z",
+  "stations": [
+    { "station_id": "ru-radio-record", "name": "Radio Record", "stream_url": "https://radiorecord.hostingradio.ru/rr_main96.aacp", "country": "Россия", "genre": "танцевальная музыка", "favicon": "https://www.radiorecord.ru/icons/logo300-300.jpg" },
+    { "station_id": "ru-dfm", "name": "DFM", "stream_url": "https://dfm.hostingradio.ru/dfm96.aacp", "country": "Россия", "genre": "поп и танцевальная музыка", "favicon": "https://dfm.ru/apple-icon.png" },
+    { "station_id": "ru-europa-plus", "name": "Европа Плюс", "stream_url": "https://ep256.hostingradio.ru:8052/europaplus256.mp3", "country": "Россия", "genre": "поп", "favicon": "https://europaplus.ru/_nuxt/europalogo.DPNCphUu.png" },
+    { "station_id": "ru-nashe-radio", "name": "НАШЕ Радио", "stream_url": "https://nashe1.hostingradio.ru/nashe-128.mp3", "country": "Россия", "genre": "русский рок", "favicon": "https://www.nashe.ru/favicons/apple-touch-icon.png" },
+    { "station_id": "ru-mayak", "name": "Радио Маяк", "stream_url": "https://icecast-vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps", "country": "Россия", "genre": "разговорное", "favicon": "https://cdn.smotrim.ru/photobank/prod/small/901/584/5.png" },
+    { "station_id": "ru-vesti-fm", "name": "Вести FM", "stream_url": "https://icecast-vgtrk.cdnvideo.ru/vestifm_mp3_192kbps", "country": "Россия", "genre": "новости и разговорное", "favicon": "https://cdn.smotrim.ru/photobank/prod/small/901/585/0.png" },
+    { "station_id": "us-somafm-groove-salad", "name": "SomaFM Groove Salad", "stream_url": "https://ice1.somafm.com/groovesalad-128-mp3", "country": "США", "genre": "ambient и downtempo", "favicon": "https://somafm.com/logos/400/groovesalad400.png" },
+    { "station_id": "us-radio-paradise-main", "name": "Radio Paradise Main Mix", "stream_url": "https://stream.radioparadise.com/mp3-192", "country": "США", "genre": "эклектика и рок", "favicon": "https://radioparadise.com/apple-touch-icon.png" },
+    { "station_id": "ch-swiss-jazz", "name": "Radio Swiss Jazz", "stream_url": "https://stream.srg-ssr.ch/m/rsj/mp3_128", "country": "Швейцария", "genre": "джаз", "favicon": "https://www.radioswissjazz.ch/social-media/rsj-web.png" }
+  ]
+}

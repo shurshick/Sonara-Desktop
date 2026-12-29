@@ -1,0 +1,15 @@
+﻿name: Предложение
+description: Предложить улучшение Sonara Desktop
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Какую задачу вы хотите решить
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Как это должно работать
+    validations:
+      required: true

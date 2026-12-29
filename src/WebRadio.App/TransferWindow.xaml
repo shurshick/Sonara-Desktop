@@ -1,0 +1,35 @@
+﻿<Window x:Class="WebRadio.App.TransferWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Импорт / экспорт — Sonara" Width="520" Height="490" MinWidth="480" MinHeight="460"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Импорт / экспорт" FontSize="25" FontWeight="Bold"/>
+        <TextBlock Grid.Row="1" Margin="0,14,0,14" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
+                   Text="Импорт: Sonara v1/v2/v3, старые UUID, Web Radio JSON, M3U/M3U8/PLS. Копия v3 сохраняет избранное, группы, свои станции и адреса. Каталог и история в неё не входят."/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal">
+            <Button x:Name="ImportButton" Content="Импортировать файл…" Click="OnImport" Padding="16,9" Margin="0,0,12,0"/>
+            <Button x:Name="ExportButton" Content="Экспортировать…" Click="OnExport" Padding="16,9"/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Margin="0,25,0,0">
+            <TextBlock Text="Группа для импорта и экспорта плейлистов" Margin="0,0,0,6"/>
+            <ComboBox x:Name="PlaylistGroup" Margin="0,0,0,12"/>
+            <TextBlock Text="Состав Web Radio JSON и плейлиста без группы" Margin="0,0,0,7"/>
+            <ComboBox x:Name="Scope" SelectedIndex="0" Background="{DynamicResource CardBrush}" Foreground="{DynamicResource TextBrush}" Padding="8">
+                <ComboBoxItem Content="Мои станции и избранное"/>
+                <ComboBoxItem Content="Все станции"/>
+                <ComboBoxItem Content="Только избранное"/>
+                <ComboBoxItem Content="Только мои станции"/>
+            </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Row="4" VerticalAlignment="Bottom">
+            <ProgressBar x:Name="Progress" Height="3" IsIndeterminate="True" Visibility="Collapsed"/>
+            <TextBlock x:Name="Status" Text="Готово" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -7,6 +7,7 @@ namespace WebRadio.App.Services
     {
         public static void Apply(bool light)
         {
+            Set("ErrorBrush", light ? "#AF1742" : "#FF9EB0");
             Set("AccentBrush", light ? "#4937D7" : "#5C42F5");
             Set("MarkBrush", light ? "#4531DA" : "#59E6FF");
             Set("SkyBrush", light ? "#CFEBF3" : "#183B51");

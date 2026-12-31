@@ -105,9 +105,16 @@ namespace WebRadio.App
 
             _services = serviceCollection.BuildServiceProvider();
             _logger = _services.GetRequiredService<ILogger<App>>();
-            _logger.LogInformation("Запуск Sonara 0.8.1, режим {Mode}", paths.IsPortable ? "portable" : "installed");
+            _logger.LogInformation("Запуск Sonara 0.8.2, режим {Mode}", paths.IsPortable ? "portable" : "installed");
             _viewModel = _services.GetRequiredService<MainViewModel>();
             _viewModel.Initialize(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "stations.json"));
+            if (_viewModel.HasError)
+            {
+                MessageBox.Show(_viewModel.ErrorMessage, "Sonara — ошибка каталога", MessageBoxButton.OK, MessageBoxImage.Error);
+                _shutdownSaved = true;
+                Shutdown();
+                return;
+            }
             _viewModel.ExitRequested += OnExitRequested;
             _viewModel.ShutdownRequested += OnShutdownRequested;
             _viewModel.ShutdownConfirmationRequested += OnShutdownConfirmationRequested;
@@ -154,8 +161,12 @@ namespace WebRadio.App
         public void OpenTransferWindow()
         {
             if (_isExiting || _services == null) return;
-            new TransferWindow((SqliteStationRepository)_services.GetRequiredService<IStationRepository>(), _viewModel)
-            { Owner = MainWindow }.Show();
+            try
+            {
+                new TransferWindow((SqliteStationRepository)_services.GetRequiredService<IStationRepository>(), _viewModel)
+                { Owner = MainWindow }.ShowDialog();
+            }
+            catch (Exception ex) { MessageBox.Show(MainWindow, ex.Message, "Не удалось открыть перенос станций"); }
         }
 
         public void RequestExit()

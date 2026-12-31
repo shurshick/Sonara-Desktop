@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $stagingRoot = Join-Path $repo 'artifacts\release-staging'
 $dist = Join-Path $repo 'dist'
-$version = '0.8.1.0'
+$version = '0.8.2.0'
 
 function Run([string]$label, [scriptblock]$command) {
     Write-Host "== $label =="

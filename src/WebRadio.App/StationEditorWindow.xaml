@@ -5,10 +5,10 @@
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
-        <Style TargetType="TextBox">
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="Background" Value="{DynamicResource CardBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-            <Setter Property="BorderBrush" Value="#394356" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="10,8" />
             <Setter Property="FontSize" Value="14" />
@@ -19,32 +19,33 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="СВОЯ СТАНЦИЯ" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,18" />
+                <TextBlock Text="СВОЯ СТАНЦИЯ" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource MarkBrush}" Margin="0,0,0,18" />
                 <TextBlock Text="Название *" />
-                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox AutomationProperties.Name="Название" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="URL аудиопотока *" />
-                <TextBox Text="{Binding StreamUrl, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox AutomationProperties.Name="Адрес потока" Text="{Binding StreamUrl, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="HTTP/HTTPS поток или плейлист, поддерживаемый LibVLC. Проверка доступности необязательна."
                            Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="11" Margin="0,0,0,10" />
                 <Button Content="Проверить доступность" Click="Check_Click" HorizontalAlignment="Left" Padding="14,8" />
                 <TextBlock Text="{Binding ProbeStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                            FontSize="11" Margin="0,7,0,14" />
                 <TextBlock Text="Запасные адреса (до пяти, по одному на строку)" />
-                <TextBox Text="{Binding AlternateUrls, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="90" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" />
+                <TextBox AutomationProperties.Name="Запасные адреса" Text="{Binding AlternateUrls, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="90" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" />
                 <TextBlock Text="Страна" />
-                <TextBox Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox AutomationProperties.Name="Страна" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="Жанр" />
-                <TextBox Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox AutomationProperties.Name="Жанр" Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="URL логотипа" />
-                <TextBox Text="{Binding LogoUrl, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="{Binding ValidationError}" Foreground="#FF9EB0" TextWrapping="Wrap" />
+                <TextBox AutomationProperties.Name="Адрес логотипа" Text="{Binding LogoUrl, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </ScrollViewer>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button Content="Отмена" Click="Cancel_Click" Background="{DynamicResource CardBrush}" Margin="0,0,10,0" />
+        <TextBlock Grid.Row="1" Text="{Binding ValidationError}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Отмена" IsCancel="True" Foreground="{DynamicResource TextBrush}" Background="{DynamicResource CardBrush}" Margin="0,0,10,0" />
             <Button Content="Сохранить" Click="Save_Click" />
         </StackPanel>
     </Grid>

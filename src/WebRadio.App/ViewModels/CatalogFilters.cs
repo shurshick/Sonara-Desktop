@@ -27,6 +27,7 @@ namespace WebRadio.App.ViewModels
             MinimumBitrate > 0 ? MinimumBitrate + "+ кбит/с" : null }.Where(s => s != null));
         private void NotifyFiltersChanged()
         {
+            OnPropertyChanged(nameof(EmptyMessage));
             OnPropertyChanged(nameof(HasActiveFilters)); OnPropertyChanged(nameof(ActiveFiltersLabel));
             OnPropertyChanged(nameof(SelectedCountryOption)); OnPropertyChanged(nameof(CountryFilterIndex));
             OnPropertyChanged(nameof(SelectedGenreOption)); OnPropertyChanged(nameof(GenreFilterIndex));
@@ -66,8 +67,13 @@ namespace WebRadio.App.ViewModels
                 .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s, StringComparer.CurrentCultureIgnoreCase)
                 .Select(s => new CatalogFilterOption { Label = s, Value = s })).ToArray();
 
+        private static string CanonicalFilter(IReadOnlyList<CatalogFilterOption> options, string value) =>
+            options.FirstOrDefault(option => string.Equals((string)option.Value, value, StringComparison.OrdinalIgnoreCase))?.Value as string ?? "";
+
+        private int _filterRevision;
         public async Task ReloadFilterOptionsAsync()
         {
+            var revision = System.Threading.Interlocked.Increment(ref _filterRevision);
             var total = 0;
             var options = await Task.Run(() => {
                 var db = _repository as WebRadio.Infrastructure.Data.SqliteStationRepository;
@@ -78,7 +84,11 @@ namespace WebRadio.App.ViewModels
                     TextOptions("Все страны", stations.Select(s => s.Country)),
                     TextOptions("Все жанры", stations.SelectMany(s => (s.Tags ?? s.Genre ?? "").Split(','))) };
             });
+            if (revision != _filterRevision || _catalogCancellation.IsCancellationRequested) return;
             CountryOptions = options[0]; GenreOptions = options[1];
+            // Keep the filter and its visible selection consistent after edits or deletions.
+            CountryFilter = CanonicalFilter(CountryOptions, CountryFilter);
+            GenreFilter = CanonicalFilter(GenreOptions, GenreFilter);
             _catalogTotal = total; OnPropertyChanged(nameof(ResultSummary));
             OnPropertyChanged(nameof(CountryOptions)); OnPropertyChanged(nameof(GenreOptions));
 

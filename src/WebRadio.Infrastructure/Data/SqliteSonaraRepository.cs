@@ -90,7 +90,9 @@ DELETE FROM play_history WHERE station_id NOT IN
             using (var cmd = new SQLiteCommand(@"CREATE TEMP TABLE resolved(uuid TEXT PRIMARY KEY,id TEXT);
 INSERT INTO resolved
 SELECT p.uuid, s.id FROM (SELECT uuid FROM pending_favorites UNION SELECT uuid FROM pending_streams) p
-JOIN stations s ON s.station_uuid=p.uuid OR (s.station_uuid IS NULL AND s.id=CASE
+JOIN stations s ON s.station_uuid=p.uuid OR
+ (substr(p.uuid,1,7)='custom_' AND s.source='custom' AND s.station_uuid=substr(p.uuid,8)) OR
+ (s.station_uuid IS NULL AND s.id=CASE
  WHEN substr(p.uuid,1,7)='custom_' THEN 'custom:'||substr(p.uuid,8) ELSE p.uuid END)
 ON CONFLICT(uuid) DO NOTHING;
 UPDATE stations SET is_favorite=1 WHERE id IN (SELECT id FROM resolved JOIN pending_favorites USING(uuid));
@@ -139,7 +141,7 @@ DROP TABLE resolved;", db, tx)) cmd.ExecuteNonQuery();
                 foreach (var s in preview.Stations)
                 {
                     string id = null;
-                    using (var find = new SQLiteCommand("SELECT id FROM stations WHERE station_uuid=@uuid OR (station_uuid IS NULL AND id=CASE WHEN substr(@uuid,1,7)='custom_' THEN 'custom:'||substr(@uuid,8) ELSE @uuid END);", db, tx))
+                    using (var find = new SQLiteCommand("SELECT id FROM stations WHERE station_uuid=@uuid OR (substr(@uuid,1,7)='custom_' AND source='custom' AND station_uuid=substr(@uuid,8)) OR (station_uuid IS NULL AND id=CASE WHEN substr(@uuid,1,7)='custom_' THEN 'custom:'||substr(@uuid,8) ELSE @uuid END);", db, tx))
                     { Add(find, "@uuid", s.StationUuid); id = find.ExecuteScalar() as string; }
                     if (id == null)
                     {
@@ -154,10 +156,10 @@ VALUES(@id,@uuid,@name,@search,@country,@genre,@url,@logo,@logo,'','Импорт
                             Add(cmd, "@now", DateTime.UtcNow.ToString("O")); Add(cmd, "@source", s.Source ?? "radio_browser");
                             cmd.Parameters.AddWithValue("@favorite", s.IsFavorite ? 1 : 0); cmd.ExecuteNonQuery();
                         }
+                        SaveExtension(db, tx, id, s, true);
                         result.Added++;
                     }
                     else result.Duplicates++;
-                    SaveExtension(db, tx, id, s, true);
                 }
                 foreach (var uuid in preview.FavoriteUuids)
                 using (var cmd = new SQLiteCommand("INSERT OR IGNORE INTO pending_favorites VALUES(@uuid);", db, tx))

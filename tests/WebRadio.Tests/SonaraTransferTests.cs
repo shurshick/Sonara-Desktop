@@ -116,6 +116,66 @@ namespace WebRadio.Tests
             var parsed = StationTransferService.ParseJson(StationTransferService.ExportSonara(repo.Search("")));
             Assert.Equal("custom", Assert.Single(parsed.Stations).Source);
         }
+        [Fact]
+        public void WebRadioImportThenSonaraRestoreKeepsOneStationAndFavorite()
+        {
+            var repo = Create();
+            var item = new RadioStation { StationUuid = Guid.NewGuid().ToString("D"), Name = "Mine",
+                StreamUrl = "https://example.org/live", IsFavorite = true };
+            repo.ImportStations(new[] {item}, 0);
+            var local = Assert.Single(repo.Search("", StationSection.Custom));
+            var preview = StationTransferService.ParseJson(repo.ExportSonaraBackup(new[] {local}));
+            repo.SetFavorite(local.Id, false);
+            Assert.Equal(1, repo.CountDuplicates(preview));
+            Assert.Equal(0, repo.ImportSonara(preview).Added);
+            Assert.Equal(local.Id, Assert.Single(repo.Search("", StationSection.Favorites)).Id);
+            Assert.Empty(repo.UnresolvedFavorites());
+        }
+
+        [Fact]
+        public void OlderSnapshotDoesNotReplaceEditedAddressesWithoutExplicitOverride()
+        {
+            var repo = Create();
+            repo.ImportSonara(StationTransferService.ParseJson(Backup));
+            repo.SetStreamUrls("rb:one", new[] {"https://example.org/edited"});
+            var old = StationTransferService.ParseJson(Backup);
+            old.StreamOverrides.Clear();
+            repo.ImportSonara(old);
+            Assert.Equal("https://example.org/edited", Assert.Single(repo.FindStation("rb:one").GetStreamUrls()));
+        }
+
+        [Fact]
+        public void JsonWithBomSkipsMalformedRowsAndExportsEffectiveUrl()
+        {
+            Directory.CreateDirectory(_dir);
+            var file = Path.Combine(_dir, "input.json");
+            File.WriteAllText(file, @"{""format_version"":1,""stations"":[{""name"":{}},{""name"":""OK"",""stream_url"":""https://example.org/old""}]}", new System.Text.UTF8Encoding(true));
+            var preview = StationTransferService.Read(file);
+            Assert.Equal(1, preview.Rejected);
+            var row = Assert.Single(preview.Stations);
+            row.StreamUrls.Add("https://example.org/new");
+            var copy = StationTransferService.ParseJson(StationTransferService.ExportJson(preview.Stations));
+            Assert.Equal("https://example.org/new", Assert.Single(copy.Stations).StreamUrl);
+            row.StreamUrls[0] += "?%74oken=private";
+            Assert.DoesNotContain("private", StationTransferService.ExportJson(preview.Stations));
+        }
+
+        [Fact]
+        public void NewerDatabaseIsNotDowngraded()
+        {
+            Create();
+            using (var db = new System.Data.SQLite.SQLiteConnection("Data Source=" + Path.Combine(_dir, "data.db")))
+            {
+                db.Open();
+                using (var command = db.CreateCommand())
+                {
+                    command.CommandText = "PRAGMA user_version=5;";
+                    command.ExecuteNonQuery();
+                }
+            }
+            Assert.Throws<InvalidDataException>(() => Create());
+        }
+
         public void Dispose() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
     }
 }

@@ -18,8 +18,8 @@
 [Setup]
 AppId={#StableAppId}
 AppName=Sonara
-AppVersion=0.8.1
-AppVerName=Sonara 0.8.1
+AppVersion=0.8.2
+AppVerName=Sonara 0.8.2
 AppPublisher=Sonara
 AppPublisherURL=https://github.com/shurshick/Sonara-Desktop
 AppSupportURL=https://github.com/shurshick/Sonara-Desktop/issues
@@ -42,7 +42,7 @@ CloseApplications=yes
 RestartApplications=no
 AppMutex=Local\WebRadio-5E0C7F7B-58D4-40C7-889A-199E64EB2DB8
 Uninstallable=yes
-VersionInfoVersion=0.8.1.0
+VersionInfoVersion=0.8.2.0
 #if Arch == "x64"
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os

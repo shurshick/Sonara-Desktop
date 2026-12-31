@@ -39,6 +39,15 @@ namespace WebRadio.Tests
         }
 
         [Fact]
+        public async Task Fetch_SkipsMalformedFieldsWithoutDroppingValidStations()
+        {
+            var json = "[{\"stationuuid\":{}},{\"stationuuid\":\"11111111-1111-1111-1111-111111111111\",\"name\":\"bad\",\"url\":\"https://user:pass@example.org/\"}," + ValidJson.Substring(1);
+            var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+            var batch = await Client(handler).FetchAsync(CancellationToken.None);
+            Assert.Equal("Русский Jazz", Assert.Single(batch.Stations).Name);
+        }
+
+        [Fact]
         public async Task Fetch_RejectsMalformedJson()
         {
             var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{oops") });

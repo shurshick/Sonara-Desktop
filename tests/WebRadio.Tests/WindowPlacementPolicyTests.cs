@@ -29,6 +29,14 @@ namespace WebRadio.Tests
         }
 
         [Fact]
+        public void LargerSecondaryMonitorKeepsWindowSizeAndLargestOverlap()
+        {
+            var preferences = new UserPreferences { WindowLeft = 1100, WindowTop = 20, WindowWidth = 1800, WindowHeight = 900 };
+            var restored = WindowPlacementPolicy.Restore(preferences, new[] { new Rect(0,0,1280,720), new Rect(1280,0,1920,1080) });
+            Assert.Equal(new Rect(1280,20,1800,900), restored);
+        }
+
+        [Fact]
         public void DisabledWindowMemoryUsesSafeCenter()
         {
             var preferences = new UserPreferences { RememberWindowPlacement = false,

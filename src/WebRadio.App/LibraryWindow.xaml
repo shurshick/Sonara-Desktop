@@ -3,7 +3,7 @@
  <DockPanel Margin="20">
   <TextBlock DockPanel.Dock="Top" Text="Группы и порядок" FontSize="21" FontWeight="SemiBold" Margin="0,0,0,14"/>
   <DockPanel DockPanel.Dock="Top">
-   <Button DockPanel.Dock="Right" Content="Удалить группу" Click="RemoveGroup" Margin="8,0,0,0"/>
+   <Button DockPanel.Dock="Right" x:Name="DeleteGroup" IsEnabled="False" Content="Удалить группу" Click="RemoveGroup" Margin="8,0,0,0"/>
    <ComboBox Name="Groups" SelectionChanged="Choose" AutomationProperties.Name="Группа"/>
   </DockPanel>
   <DockPanel DockPanel.Dock="Top" Margin="0,8,0,12">
@@ -12,12 +12,13 @@
    <TextBox Name="NewName" MaxLength="60" ToolTip="Название новой группы" AutomationProperties.Name="Название новой группы"/>
   </DockPanel>
   <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-   <Button Content="Выше" Tag="-1" Click="MoveRow"/>
-   <Button Content="Ниже" Tag="1" Click="MoveRow" Margin="6,0"/>
+   <Button x:Name="Up" IsEnabled="False" Content="Выше" Tag="-1" Click="MoveRow"/>
+   <Button x:Name="Down" IsEnabled="False" Content="Ниже" Tag="1" Click="MoveRow" Margin="6,0"/>
    <Button Content="Сохранить и открыть" Click="ApplyGroup" HorizontalAlignment="Right"/>
   </DockPanel>
   <TextBlock DockPanel.Dock="Top" Text="Отметьте станции для группы. Выберите строку и нажмите «Выше» или «Ниже»." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8"/>
-  <ListBox Name="Rows" Background="{DynamicResource CardBrush}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+  <Grid>
+  <ListBox Name="Rows" SelectionChanged="SelectRow" Background="{DynamicResource CardBrush}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
@@ -27,5 +28,7 @@
    </Style></ListBox.ItemContainerStyle>
    <ListBox.ItemTemplate><DataTemplate><DockPanel><CheckBox IsChecked="{Binding Included}" IsEnabled="{Binding Editable}" AutomationProperties.Name="{Binding Station.Name}" Margin="0,6,8,6"/><TextBlock Text="{Binding Station.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></ListBox.ItemTemplate>
   </ListBox>
+  <TextBlock x:Name="EmptyLibrary" Text="Добавьте станции в избранное, чтобы распределить их по группам." VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False"/>
+  </Grid>
  </DockPanel>
 </Window>

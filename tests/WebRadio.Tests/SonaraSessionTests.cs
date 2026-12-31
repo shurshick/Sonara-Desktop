@@ -66,6 +66,7 @@ namespace WebRadio.Tests
                 vm.NextStationCommand.Execute(null);
                 await Wait(() => vm.PageLabel == "Страница 2 из 3" && _player.CurrentStation?.Id != last.Id);
                 Assert.Equal(vm.Stations.First().Id, _player.CurrentStation.Id);
+                Assert.Equal(vm.Stations.First().Id, vm.Database.LoadPreferences().LastStationId);
                 vm.PreviousStationCommand.Execute(null);
                 await Wait(() => vm.PageLabel == "Страница 1 из 3" && _player.CurrentStation?.Id == last.Id && _player.CompletedStation == last.Id);
             }
@@ -285,6 +286,34 @@ namespace WebRadio.Tests
             Assert.Equal("https://x.org/a?q=1",rows[0].StreamUrl);
             Assert.Throws<InvalidDataException>(() => StationTransferService.ParseM3u("#EXTM3U\n#EXT-X-TARGETDURATION:3"));
         }
+        [Fact]
+        public async Task SearchRestoresPlayingSelectionWithoutRestart()
+        {
+            using (var vm = Create())
+            {
+                var station = _player.CurrentStation;
+                var calls = _player.PlayCalls;
+                vm.SearchText = "nothing-matches";
+                await Wait(() => vm.Stations.Count == 0);
+                vm.SearchText = "";
+                await Wait(() => vm.SelectedStation?.Id == station.Id);
+                Assert.Equal(calls, _player.PlayCalls);
+            }
+        }
+
+        [Fact]
+        public void InvalidStreamCannotInterruptPlayback()
+        {
+            using (var vm = Create())
+            {
+                var calls = _player.PlayCalls;
+                vm.PlayStation(new RadioStation { StreamUrl = "https://user:pass@example.org/a" });
+                Assert.Equal(calls, _player.PlayCalls);
+                vm.PlayStation(new RadioStation { Id = "alternate", StreamUrl = "invalid", StreamUrls = { "https://example.org/ok" } });
+                Assert.Equal(calls + 1, _player.PlayCalls);
+            }
+        }
+
         private static async Task Wait(Func<bool> done)
         {
             for (var i = 0; i < 100 && !done(); i++) await Task.Delay(10);

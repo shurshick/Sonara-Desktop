@@ -32,8 +32,9 @@ namespace WebRadio.Infrastructure.Data
 
         private void ConfigureHttp()
         {
+            _http.MaxResponseContentBufferSize = 4 * 1024 * 1024;
             _http.Timeout = TimeSpan.FromSeconds(12);
-            if (!_http.DefaultRequestHeaders.UserAgent.TryParseAdd("WebRadio/0.8.1"))
+            if (!_http.DefaultRequestHeaders.UserAgent.TryParseAdd("WebRadio/0.8.2"))
                 throw new InvalidOperationException("Не удалось настроить User-Agent.");
             _http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         }
@@ -105,31 +106,32 @@ namespace WebRadio.Infrastructure.Data
         private static RadioStation Normalize(JToken row)
         {
             if (!(row is JObject obj)) return null;
-            var uuid = (string)obj["stationuuid"];
-            var name = ((string)obj["name"])?.Trim();
-            var url = ((string)obj["url"])?.Trim();
+            string Field(string key) => obj[key]?.Type == JTokenType.String ? ((string)obj[key]).Trim() : null;
+            var uuid = Field("stationuuid");
+            var name = Field("name");
+            var url = Field("url");
             if (!Guid.TryParse(uuid, out _) || string.IsNullOrWhiteSpace(name) || !IsHttpUrl(url))
                 return null;
-            var resolved = ((string)obj["url_resolved"])?.Trim();
-            var favicon = ((string)obj["favicon"])?.Trim();
-            var tags = ((string)obj["tags"])?.Trim();
+            var resolved = Field("url_resolved");
+            var favicon = Field("favicon");
+            var tags = Field("tags");
             return new RadioStation
             {
                 Id = "rb:" + uuid.ToLowerInvariant(),
                 StationUuid = uuid.ToLowerInvariant(),
                 Name = name,
-                Codec = ((string)obj["codec"])?.Trim(), CountryCode = ((string)obj["countrycode"])?.Trim(),
+                Codec = Field("codec"), CountryCode = Field("countrycode"),
                 Bitrate = int.TryParse(obj["bitrate"]?.ToString(), out var bitrate) && bitrate >= 0 ? bitrate : 0,
                 Votes = long.TryParse(obj["votes"]?.ToString(), out var votes) && votes >= 0 ? votes : (long?)null,
                 ClickCount = long.TryParse(obj["clickcount"]?.ToString(), out var clicks) && clicks >= 0 ? clicks : (long?)null,
                 StreamUrl = url,
                 ResolvedUrl = IsHttpUrl(resolved) ? resolved : null,
-                Country = ((string)obj["country"])?.Trim() ?? "",
-                Language = ((string)obj["language"])?.Trim(),
+                Country = Field("country") ?? "",
+                Language = Field("language"),
                 Tags = tags,
                 Genre = string.IsNullOrEmpty(tags) ? "" : tags.Split(',')[0].Trim(),
                 LogoUrl = IsHttpUrl(favicon) ? favicon : null,
-                HomepageUrl = IsHttpUrl((string)obj["homepage"]) ? (string)obj["homepage"] : "",
+                HomepageUrl = IsHttpUrl(Field("homepage")) ? Field("homepage") : "",
                 Source = "radio-browser",
                 SourceNote = "Radio Browser API",
                 VerifiedAtUtc = DateTime.UtcNow
@@ -138,8 +140,7 @@ namespace WebRadio.Infrastructure.Data
 
         private static bool IsHttpUrl(string value)
         {
-            return Uri.TryCreate(value, UriKind.Absolute, out var uri)
-                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+            return WebRadio.Core.Services.StreamUrlValidator.IsValid(value);
         }
     }
 

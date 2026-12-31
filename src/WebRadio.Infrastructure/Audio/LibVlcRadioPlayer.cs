@@ -241,7 +241,7 @@ namespace WebRadio.Infrastructure.Audio
         private void ReleaseCurrentMedia(bool stopPlayer)
         {
             _manualStop = true;
-            if (stopPlayer && _mediaPlayer.IsPlaying)
+            if (stopPlayer && _currentMedia != null)
             {
                 _mediaPlayer.Stop();
             }

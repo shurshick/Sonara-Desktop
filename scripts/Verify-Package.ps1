@@ -1,7 +1,7 @@
 ﻿param(
     [Parameter(Mandatory = $true)][string]$PackagePath,
     [Parameter(Mandatory = $true)][ValidateSet('x86', 'x64')][string]$Architecture,
-    [string]$ExpectedVersion = '0.8.1.0',
+    [string]$ExpectedVersion = '0.8.2.0',
     [switch]$Portable
 )
 

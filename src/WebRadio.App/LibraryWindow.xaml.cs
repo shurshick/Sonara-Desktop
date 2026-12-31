@@ -28,13 +28,14 @@ namespace WebRadio.App
             _vm = vm;
             _groups = vm.Database.ReadGroups();
             _stations = vm.Database.Search("",StationSection.Favorites).GroupBy(StationTransferService.LibraryId).ToDictionary(g=>g.Key,g=>g.First());
+            EmptyLibrary.Visibility = _stations.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             RefreshGroups(vm.ActiveGroup);
         }
 
         private void RefreshGroups(string selected)
         {
             Groups.ItemsSource = new[]{"Все избранные"}.Concat(_groups.Keys.Where(k=>k.Length>0)).ToArray();
-            Groups.SelectedIndex = string.IsNullOrEmpty(selected) ? 0 : Groups.Items.IndexOf(selected);
+            Groups.SelectedIndex = string.IsNullOrEmpty(selected) ? 0 : Math.Max(0, Groups.Items.IndexOf(selected));
         }
 
         private void Capture()
@@ -53,7 +54,14 @@ namespace WebRadio.App
             var members = new HashSet<string>(order);
             _rows = order.Concat(_stations.Keys).Distinct().Where(_stations.ContainsKey).Select(id =>
                 new Entry {Station=_stations[id], Included=_selected=="" || members.Contains(id), Editable=_selected!=""}).ToList();
+            DeleteGroup.IsEnabled = _selected != "";
             Rows.ItemsSource = _rows;
+        }
+
+        private void SelectRow(object sender, SelectionChangedEventArgs e)
+        {
+            Up.IsEnabled = Rows.SelectedIndex > 0;
+            Down.IsEnabled = Rows.SelectedIndex >= 0 && Rows.SelectedIndex < Rows.Items.Count - 1;
         }
 
         private void CreateGroup(object sender, RoutedEventArgs e)

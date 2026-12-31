@@ -89,7 +89,7 @@ namespace WebRadio.App.ViewModels
             var country = (CountryFilter ?? "").Trim(); var genre = (GenreFilter ?? "").Trim();
             var result = input.Where(s => (country.Length == 0 || string.Equals(s.Country, country, StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(s.CountryCode, country, StringComparison.OrdinalIgnoreCase)) &&
-                (genre.Length == 0 || (s.Tags ?? s.Genre ?? "").Split(',').Any(t => string.Equals(t.Trim(), genre, StringComparison.OrdinalIgnoreCase))) &&
+                (genre.Length == 0 || (string.IsNullOrWhiteSpace(s.Tags) ? s.Genre ?? "" : s.Tags).Split(',').Any(t => string.Equals(t.Trim(), genre, StringComparison.OrdinalIgnoreCase))) &&
                 s.Bitrate >= MinimumBitrate);
             if (SortMode == 1) result = result.OrderByDescending(s => s.Votes);
             else if (SortMode == 2) result = result.OrderByDescending(s => s.ClickCount);
@@ -111,7 +111,7 @@ namespace WebRadio.App.ViewModels
             {
                 while (!token.IsCancellationRequested)
                 {
-                    if (!IsRefreshing && await Task.Run(() => _sonaraCatalog.IsUpdateDue(_timing.UtcNow), token))
+                    if (!IsRefreshing && await Task.Run(() => _sonaraCatalog.IsUpdateDue(_timing.UtcNow), token) && !IsRefreshing && !token.IsCancellationRequested)
                     {
                         IsRefreshing = true;
                         try
@@ -132,7 +132,7 @@ namespace WebRadio.App.ViewModels
         }
         private void StartStation(RadioStation station)
         {
-            if (station == null) return;
+            if (!IsPlayableStation(station)) return;
             try { (_repository as ISonaraRepository)?.RecordHistory(station.Id); }
             catch (Exception) { CatalogStatus = "Не удалось сохранить историю"; }
             _playingSince = null;
@@ -192,7 +192,12 @@ namespace WebRadio.App.ViewModels
         {
             _advanceCancellation?.Cancel(); _advanceCancellation?.Dispose(); _advanceCancellation = null;
             AdvanceSeconds = 0;
-            if (reset) _failedStations.Clear();
+            if (reset)
+            {
+                // A page may still be loading when Stop or another station is selected.
+                _playbackRevision++;
+                _failedStations.Clear();
+            }
         }
         private async Task EditStreamsAsync(RadioStation station)
         {
@@ -232,7 +237,7 @@ namespace WebRadio.App.ViewModels
             {
                 while (_timing.UtcNow < deadline)
                 {
-                    var left = deadline - _timing.UtcNow;
+                    var left = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling((deadline - _timing.UtcNow).TotalSeconds)));
                     SleepStatus = $"Осталось {(int)left.TotalHours:00}:{left.Minutes:00}:{left.Seconds:00}";
                     await _timing.DelayAsync(TimeSpan.FromSeconds(1), token);
                 }

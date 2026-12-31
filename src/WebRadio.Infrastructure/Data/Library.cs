@@ -67,6 +67,8 @@ FROM stations s LEFT JOIN station_extensions e ON e.station_id=s.id ORDER BY s.i
                     var id = rows.GetString(0);
                     var uuid = Optional(rows,2) ?? (id.StartsWith("custom:",StringComparison.Ordinal) ? "custom_"+id.Substring(7) : id);
                     if (ids.Contains(uuid)) uuids[uuid] = id;
+                    if (id.StartsWith("custom:", StringComparison.Ordinal) && ids.Contains("custom_" + uuid))
+                        uuids["custom_" + uuid] = id;
                     void Match(string value)
                     {
                         if (string.IsNullOrEmpty(value)) return;

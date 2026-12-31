@@ -2,22 +2,26 @@
 
 Интернет-радио для Windows с локальным каталогом более 66 тысяч станций. Ищите станции по названию и жанру, собирайте плейлисты и управляйте эфиром из системной медиапанели. Поиск работает без сети. Для прослушивания требуется интернет.
 
-**[Скачать для Windows x64](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.1/Sonara-Setup-x64-0.8.1.exe)** · [Все сборки](https://github.com/shurshick/Sonara-Desktop/releases/latest) · [Руководство](USER_GUIDE.md) · [Веб-версия](https://github.com/shurshick/WebRadio)
+**[Скачать для Windows x64](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.2/Sonara-Setup-x64-0.8.2.exe)** · [Все сборки](https://github.com/shurshick/Sonara-Desktop/releases/latest) · [Руководство](USER_GUIDE.md) · [Веб-версия](https://github.com/shurshick/WebRadio)
 
 ![Каталог и плеер Sonara в тёмной теме](docs/screenshots/0.8.1-dark.png)
 
 [Светлая тема и компактное окно](docs/screenshots/0.8.1-light.png) · [Настройки](docs/screenshots/0.8.0-settings.png)
 
-## Скачать 0.8.1
+## Скачать 0.8.2
 
 | Windows | Установщик | Запуск без установки |
 |---|---|---|
-| 64-разрядная | [Setup x64](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.1/Sonara-Setup-x64-0.8.1.exe) | [Portable x64](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.1/Sonara-Portable-x64-0.8.1.zip) |
-| 32-разрядная | [Setup x86](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.1/Sonara-Setup-x86-0.8.1.exe) | [Portable x86](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.1/Sonara-Portable-x86-0.8.1.zip) |
+| 64-разрядная | [Setup x64](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.2/Sonara-Setup-x64-0.8.2.exe) | [Portable x64](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.2/Sonara-Portable-x64-0.8.2.zip) |
+| 32-разрядная | [Setup x86](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.2/Sonara-Setup-x86-0.8.2.exe) | [Portable x86](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.2/Sonara-Portable-x86-0.8.2.zip) |
 
-Нужен .NET Framework 4.8. VLC входит в комплект. Установщики не подписаны. Перед запуском сверьте [контрольные суммы SHA-256](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.1/SHA256SUMS.txt). Основная проверка проведена на Windows 11 x64.
+Нужен .NET Framework 4.8. VLC входит в комплект. Установщики не подписаны. Перед запуском сверьте [контрольные суммы SHA-256](https://github.com/shurshick/Sonara-Desktop/releases/download/v0.8.2/SHA256SUMS.txt). Основная проверка проведена на Windows 11 x64.
 
 Для Portable распакуйте весь архив в папку с правом записи и запустите `WebRadio.App.exe`. Перед обновлением полностью выйдите из приложения через меню трея и сохраните копию данных.
+
+## Что изменилось в 0.8.2
+
+Оптимизирована навигация по большому каталогу. После поиска плеер снова выделяет текущую станцию. Исправлены дубликаты при восстановлении избранного и сохранение адресов потоков. [Полный список изменений](CHANGELOG.md#082--2026-12-31)
 
 ## Возможности
 

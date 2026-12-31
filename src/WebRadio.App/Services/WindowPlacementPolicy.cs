@@ -19,13 +19,17 @@ namespace WebRadio.App.Services
                 double.IsInfinity(preferences.WindowTop))
                 return Center(primary, width, height);
 
-            var candidate = new Rect(preferences.WindowLeft, preferences.WindowTop, width, height);
-            var screen = workAreas.FirstOrDefault(area => Rect.Intersect(candidate, area).Width >= 100 &&
-                Rect.Intersect(candidate, area).Height >= 100);
-            if (screen.IsEmpty || screen.Width <= 0 || screen.Height <= 0)
-                return Center(primary, width, height);
-            width = Math.Min(width, screen.Width);
-            height = Math.Min(height, screen.Height);
+            var candidate = new Rect(preferences.WindowLeft, preferences.WindowTop,
+                Clamp(preferences.WindowWidth, 560, double.MaxValue), Clamp(preferences.WindowHeight, 600, double.MaxValue));
+            var screen = workAreas.OrderByDescending(area =>
+            {
+                var overlap = Rect.Intersect(candidate, area);
+                return overlap.Width >= 100 && overlap.Height >= 100 ? overlap.Width * overlap.Height : 0;
+            }).First();
+            var visible = Rect.Intersect(candidate, screen);
+            if (visible.Width < 100 || visible.Height < 100) return Center(primary, width, height);
+            width = Math.Min(candidate.Width, screen.Width);
+            height = Math.Min(candidate.Height, screen.Height);
             return new Rect(Math.Max(screen.Left, Math.Min(candidate.Left, screen.Right - width)),
                 Math.Max(screen.Top, Math.Min(candidate.Top, screen.Bottom - height)), width, height);
         }

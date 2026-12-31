@@ -29,6 +29,7 @@ namespace WebRadio.App.ViewModels
         }
         private const int PageSize = 300;
         private int _pageIndex;
+        private int _playbackRevision;
         private int _totalResults;
         private RelayCommand _nextPageCommand;
         private RelayCommand _previousPageCommand;
@@ -41,9 +42,10 @@ namespace WebRadio.App.ViewModels
             _nextPageCommand = new RelayCommand(() => { _pageIndex++; QueueSearch(false, false); }, () => (_pageIndex + 1) * PageSize < ResultCount);
             _previousPageCommand = new RelayCommand(() => { _pageIndex--; QueueSearch(false, false); }, () => _pageIndex > 0);
         }
-        private IReadOnlyList<RadioStation> BrowseStations(string query, StationSection section, string selectedId = null, CancellationToken token = default)
+        private IReadOnlyList<RadioStation> BrowseStations(string query, StationSection section, string selectedId = null, CancellationToken token = default, int? page = null)
         {
             var db = _repository as SqliteStationRepository;
+            var index = page ?? _pageIndex;
             if (db != null && section == StationSection.All && SortMode >= 3)
             {
                 var country = CountryFilter;
@@ -71,22 +73,25 @@ namespace WebRadio.App.ViewModels
                 var ordered = OrderedFavorites(favorites, ActiveGroup);
                 var filtered = FilterStations(ordered).Where(row => string.IsNullOrWhiteSpace(query) ||
                     (row.Name + " " + row.Tags + " " + row.Genre).IndexOf(query.Trim(), StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-                var offset = Math.Min(_pageIndex, Math.Max(0,filtered.Count-1)/PageSize)*PageSize;
+                var selected = selectedId == null ? -1 : filtered.FindIndex(s => s.Id == selectedId);
+                var offset = (selected >= 0 ? selected / PageSize : Math.Min(index, Math.Max(0,filtered.Count-1)/PageSize))*PageSize;
                 return new CatalogPage(filtered.Skip(offset).Take(PageSize),filtered.Count,offset);
             }
             return db == null ? FilterStations(_repository.Search(query, section)) :
-                db.Browse(query, section, CountryFilter, GenreFilter, MinimumBitrate, SortMode, _pageIndex * PageSize, selectedId: selectedId);
+                db.Browse(query, section, CountryFilter, GenreFilter, MinimumBitrate, SortMode, index * PageSize, selectedId: selectedId);
         }
         private async Task MoveAcrossPageAsync(int direction, bool automatic)
         {
             _searchCancellation?.Cancel(); _searchCancellation?.Dispose();
             _searchCancellation = new CancellationTokenSource(); var token = _searchCancellation.Token;
             var pages = Math.Max(1, (ResultCount + PageSize - 1) / PageSize);
-            _pageIndex = (_pageIndex + direction + pages) % pages;
+            var nextPage = (_pageIndex + direction + pages) % pages;
+            var revision = _playbackRevision;
             try
             {
-                var rows = await Task.Run(() => BrowseStations(SearchText, CurrentSection), token);
+                var rows = await Task.Run(() => BrowseStations(SearchText, CurrentSection, token: token, page: nextPage), token);
                 token.ThrowIfCancellationRequested();
+                if (revision != _playbackRevision) return;
                 ReplaceStations(rows, null);
                 var candidates = direction > 0 ? Stations.AsEnumerable() : Stations.Reverse();
                 var station = candidates.FirstOrDefault(s => IsPlayableStation(s) && (!automatic || !_failedStations.Contains(s.Id)));
@@ -94,6 +99,7 @@ namespace WebRadio.App.ViewModels
                 _autoSelecting = automatic;
                 try { _suppressSelectionEffects = true; SelectedStation = station; }
                 finally { _suppressSelectionEffects = false; _autoSelecting = false; }
+                SavePreferences();
                 StartStation(station);
             }
             catch (OperationCanceledException) { }

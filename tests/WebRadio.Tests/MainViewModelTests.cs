@@ -55,6 +55,8 @@ namespace WebRadio.Tests
                 {
                     viewModel.Initialize(catalog);
                     await viewModel.AddCustomAsync();
+                    Assert.Contains("В локальной базе: 2", viewModel.ResultSummary);
+                    Assert.Contains(viewModel.GenreOptions, option => option.Label == "джаз");
                     var custom = viewModel.Stations.Single(s => s.Source == "custom");
                     viewModel.SelectedStation = custom;
                     viewModel.PlayCommand.Execute(null);
@@ -79,6 +81,8 @@ namespace WebRadio.Tests
                     Assert.Equal(PlayerState.Stopped, player.State);
                     Assert.Null(viewModel.SelectedStation);
                     Assert.Empty(repository.Search("", StationSection.Custom));
+                    Assert.Contains("В локальной базе: 1", viewModel.ResultSummary);
+                    Assert.DoesNotContain(viewModel.GenreOptions, option => option.Label == "джаз");
                 }
             }
             finally { Directory.Delete(directory, true); }

@@ -36,7 +36,7 @@ namespace WebRadio.App.ViewModels
 
         public event PropertyChangedEventHandler PropertyChanged;
         public string Name { get => _name; set => Set(ref _name, value); }
-        public string StreamUrl { get => _streamUrl; set => Set(ref _streamUrl, value); }
+        public string StreamUrl { get => _streamUrl; set { if (_streamUrl != value) ProbeStatus = ""; Set(ref _streamUrl, value); } }
         public string AlternateUrls { get => _alternateUrls; set => Set(ref _alternateUrls, value); }
         public string Country { get => _country; set => Set(ref _country, value); }
         public string Genre { get => _genre; set => Set(ref _genre, value); }
@@ -61,10 +61,11 @@ namespace WebRadio.App.ViewModels
             if (IsChecking) return;
             IsChecking = true;
             ProbeStatus = "Проверка соединения…";
-            try { ProbeStatus = await _probe.CheckAsync(StreamUrl, CancellationToken.None); }
+            var url = StreamUrl;
+            try { ProbeStatus = await _probe.CheckAsync(url, CancellationToken.None); }
             catch (OperationCanceledException) { ProbeStatus = "Проверка заняла слишком много времени."; }
             catch (Exception) { ProbeStatus = "Сейчас не удалось проверить поток. Сохранить ссылку всё равно можно."; }
-            finally { IsChecking = false; }
+            finally { if (StreamUrl != url) ProbeStatus = ""; IsChecking = false; }
         }
 
         private void Set<T>(ref T field, T value, [CallerMemberName] string name = null)

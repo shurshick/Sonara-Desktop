@@ -14,6 +14,5 @@ namespace WebRadio.App
         {
             if (((StationEditorViewModel)DataContext).TryBuildDraft() != null) DialogResult = true;
         }
-        private void Cancel_Click(object sender, RoutedEventArgs e) { DialogResult = false; }
     }
 }

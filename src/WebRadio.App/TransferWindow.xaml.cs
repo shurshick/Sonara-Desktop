@@ -20,8 +20,16 @@ namespace WebRadio.App
             PlaylistGroup.ItemsSource = new[]{"Без группы"}.Concat(repository.ReadGroups().Keys.Where(k=>k.Length>0)).ToArray();
             PlaylistGroup.SelectedIndex = Math.Max(0,PlaylistGroup.Items.IndexOf(main.ActiveGroup)); }
 
+        private bool _busy;
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            if (_busy) e.Cancel = true;
+        }
+
         private void SetBusy(bool busy, string message)
         {
+            _busy = busy;
             Scope.IsEnabled = PlaylistGroup.IsEnabled = ImportButton.IsEnabled = ExportButton.IsEnabled = !busy;
             Progress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
             Status.Text = message;
@@ -73,16 +81,16 @@ namespace WebRadio.App
             SetBusy(true, "Подготовка экспорта…");
             try
             {
-                var full = Scope.SelectedIndex == 1 && dialog.FilterIndex != 1 && (dialog.FilterIndex == 2 || PlaylistGroup.SelectedIndex <= 0);
+                var format = dialog.FilterIndex;
+                var full = Scope.SelectedIndex == 1 && format != 1 && (format == 2 || PlaylistGroup.SelectedIndex <= 0);
                 var stations = await Task.Run(() => full ? _repository.Search("") :
                     _repository.Search("",WebRadio.Core.Models.StationSection.Favorites)
                     .Concat(_repository.Search("",WebRadio.Core.Models.StationSection.Custom)).GroupBy(s => s.Id).Select(g => g.First()).ToList());
-                if (dialog.FilterIndex == 1) Scope.SelectedIndex = 0;
-                var selection = Scope.SelectedIndex;
+                var selection = format == 1 ? 0 : Scope.SelectedIndex;
                 var chosen = stations.Where(s => selection == 1 || (selection == 2 && s.IsFavorite) ||
                     (selection == 3 && s.Source == "custom") ||
                     (selection == 0 && (s.Source == "custom" || s.IsFavorite))).ToArray();
-                if (dialog.FilterIndex >= 3)
+                if (format >= 3)
                 {
                     var group = PlaylistGroup.SelectedIndex > 0 ? (string)PlaylistGroup.SelectedItem : "";
                     if (group.Length > 0 || selection == 2)
@@ -94,10 +102,19 @@ namespace WebRadio.App
                     $"В {credentialCount} адресах есть учётные данные. Они будут исключены из экспорта. Продолжить?",
                     "Безопасность экспорта", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 { SetBusy(false, "Экспорт отменён."); return; }
-                var isM3u = dialog.FilterIndex >= 3;
-                await Task.Run(() => StationTransferService.Write(dialog.FileName,
-                    dialog.FilterIndex == 4 ? StationTransferService.ExportPls(chosen) : isM3u ? StationTransferService.ExportM3u8(chosen) : dialog.FilterIndex == 1 ? _repository.ExportSonaraBackup(chosen) : StationTransferService.ExportJson(chosen)));
-                SetBusy(false, $"Экспортировано {chosen.Length - credentialCount} станций: {Path.GetFileName(dialog.FileName)}");
+                var isM3u = format >= 3;
+                var count = await Task.Run(() =>
+                {
+                    var rows = StationTransferService.SelectSafe(chosen, format == 1).ToArray();
+                    var exported = rows.Length;
+                    if (exported <= 0 && chosen.Length > 0)
+                        throw new InvalidDataException("Нет подходящих для экспорта станций. Файл не изменён.");
+                    StationTransferService.Write(dialog.FileName,
+                        format == 4 ? StationTransferService.ExportPls(rows) : isM3u ? StationTransferService.ExportM3u8(rows) :
+                        format == 1 ? _repository.ExportSonaraBackup(rows) : StationTransferService.ExportJson(rows));
+                    return exported;
+                });
+                SetBusy(false, $"Экспортировано {count}, пропущено {chosen.Length - count}. Файл: {Path.GetFileName(dialog.FileName)}");
             }
             catch (Exception ex)
             {

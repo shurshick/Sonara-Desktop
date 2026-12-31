@@ -90,7 +90,7 @@ namespace WebRadio.App
             var viewModel = DataContext as MainViewModel;
             if (viewModel == null) return;
             var transform = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
-            var workAreas = Screen.AllScreens.Select(screen =>
+            var workAreas = Screen.AllScreens.OrderByDescending(screen => screen.Primary).Select(screen =>
             {
                 var bounds = screen.WorkingArea;
                 var topLeft = transform.Transform(new Point(bounds.Left, bounds.Top));

@@ -16,20 +16,20 @@
             <Button x:Name="ImportButton" Content="Импортировать файл…" Click="OnImport" Padding="16,9" Margin="0,0,12,0"/>
             <Button x:Name="ExportButton" Content="Экспортировать…" Click="OnExport" Padding="16,9"/>
         </StackPanel>
-        <StackPanel Grid.Row="3" Margin="0,25,0,0">
+        <StackPanel Grid.Row="3" Margin="0,14,0,0">
             <TextBlock Text="Группа для импорта и экспорта плейлистов" Margin="0,0,0,6"/>
-            <ComboBox x:Name="PlaylistGroup" Margin="0,0,0,12"/>
+            <ComboBox x:Name="PlaylistGroup" AutomationProperties.Name="Группа плейлиста" Margin="0,0,0,12"/>
             <TextBlock Text="Состав Web Radio JSON и плейлиста без группы" Margin="0,0,0,7"/>
-            <ComboBox x:Name="Scope" SelectedIndex="0" Background="{DynamicResource CardBrush}" Foreground="{DynamicResource TextBrush}" Padding="8">
+            <ComboBox x:Name="Scope" AutomationProperties.Name="Состав экспорта" SelectedIndex="0" Background="{DynamicResource CardBrush}" Foreground="{DynamicResource TextBrush}" Padding="8">
                 <ComboBoxItem Content="Мои станции и избранное"/>
                 <ComboBoxItem Content="Все станции"/>
                 <ComboBoxItem Content="Только избранное"/>
                 <ComboBoxItem Content="Только мои станции"/>
             </ComboBox>
         </StackPanel>
-        <StackPanel Grid.Row="4" VerticalAlignment="Bottom">
+        <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto"><StackPanel VerticalAlignment="Bottom">
             <ProgressBar x:Name="Progress" Height="3" IsIndeterminate="True" Visibility="Collapsed"/>
             <TextBlock x:Name="Status" Text="Готово" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
-        </StackPanel>
+        </StackPanel></ScrollViewer>
     </Grid>
 </Window>

@@ -15,8 +15,8 @@ namespace WebRadio.Infrastructure.Data
         {
             var legacy = data as JArray;
             var root = data as JObject;
-            var version = root?["version"]?.Type == JTokenType.Integer ? (int?)root["version"] : null;
-            if (legacy == null && (root == null || !new[] { 1, 2, 3 }.Contains(version ?? 0) ||
+            var version = root?["version"]?.Type == JTokenType.Integer && int.TryParse(root["version"].ToString(), out var number) ? number : 0;
+            if (legacy == null && (root == null || !new[] { 1, 2, 3 }.Contains(version) ||
                 !(root["favorites"] is JArray) || !(root["customStations"] is JArray) ||
                 (version >= 2 && !(root["savedStations"] is JArray)) || (version == 3 && !(root["streamOverrides"] is JArray))))
                 throw new InvalidDataException("Неверный формат резервной копии Sonara.");
@@ -46,7 +46,7 @@ namespace WebRadio.Infrastructure.Data
                 }
                 foreach (var item in ((root["streamOverrides"] as JArray) ?? new JArray()).OfType<JObject>())
                 {
-                    var uuid = Text(item as JObject, "stationuuid", 128);
+                    var uuid = Text(item, "stationuuid", 129);
                     var urls = StreamUrlValidator.Normalize((item["urls"] as JArray)?.Where(t => t.Type == JTokenType.String).Select(t => (string)t));
                     if (ValidUuid(uuid) && urls.Count > 0 && (allowed.Contains(uuid) || stations.ContainsKey(uuid)))
                     { preview.StreamOverrides[uuid] = urls; if (stations.TryGetValue(uuid, out var s)) s.StreamUrls = urls; }
@@ -61,7 +61,7 @@ namespace WebRadio.Infrastructure.Data
             ? ((string)item[key]).Trim().Substring(0, Math.Min(((string)item[key]).Trim().Length, limit)) : "";
         internal static RadioStation ParseSonaraStation(JObject item)
         {
-            var uuid = Text(item, "stationuuid", 128);
+            var uuid = Text(item, "stationuuid", 129);
             var name = Text(item, "name", 256);
             var url = Text(item, "url_resolved", 2049);
             if (!StreamUrlValidator.IsValid(url)) url = Text(item, "url", 2049);
@@ -82,11 +82,11 @@ namespace WebRadio.Infrastructure.Data
 
         public static string ExportSonara(IEnumerable<RadioStation> input, IEnumerable<string> unresolvedFavorites = null)
         {
-            var stations = input.Where(s => s.Source == "custom" || s.IsFavorite).Where(s => s.GetStreamUrls().Count > 0 && !HasCredentials(s.StreamUrl) && !s.GetStreamUrls().Any(HasCredentials)).ToArray();
+            var stations = SelectSafe(input, true).ToArray();
             Func<RadioStation, string> uuid = LibraryId;
             Func<RadioStation, object> row = s => new { stationuuid = uuid(s), name = s.Name,
                 url_resolved = s.GetStreamUrls()[0], alternate_urls = s.GetStreamUrls().Skip(1), favicon = HasCredentials(s.LogoUrl) ? "" : s.LogoUrl ?? "",
-                country = s.Country ?? "", countrycode = s.CountryCode ?? "", tags = s.Tags ?? s.Genre ?? "",
+                country = s.Country ?? "", countrycode = s.CountryCode ?? "", tags = string.IsNullOrWhiteSpace(s.Tags) ? s.Genre ?? "" : s.Tags,
                 codec = s.Codec ?? "", bitrate = s.Bitrate, votes = s.Votes, clickcount = s.ClickCount };
             return JsonConvert.SerializeObject(new { version = 3,
                 favorites = stations.Where(s => s.IsFavorite).Select(uuid).Concat(unresolvedFavorites ?? Enumerable.Empty<string>()).Distinct(),

@@ -42,19 +42,33 @@ namespace WebRadio.Infrastructure.Data
         public CatalogPage Browse(string text, StationSection section, string country, string genre, int bitrate, int sort, int offset, int size = 300, string selectedId = null)
         {
             size = Math.Max(1, Math.Min(300, size)); offset = Math.Max(0, offset);
-            const string from = @" FROM stations s LEFT JOIN station_extensions e ON e.station_id=s.id
-LEFT JOIN play_history h ON h.station_id=s.id
-WHERE (instr(s.search_name,@term)>0 OR radio_match(COALESCE(NULLIF(s.tags,''),s.genre),@term,2)=1)
-AND (@section=0 OR (@section=1 AND s.is_favorite=1) OR (@section=2 AND s.source='custom') OR (@section=3 AND h.station_id IS NOT NULL))
-AND (@country='' OR radio_match(s.country,@country,0)=1 OR radio_match(e.countrycode,@country,0)=1)
-AND (@genre='' OR radio_match(COALESCE(NULLIF(s.tags,''),s.genre,''),@genre,1)=1) AND COALESCE(e.bitrate,0)>=@bitrate";
+            // Keep unfiltered paging on the catalog index. Join metadata only when it is used.
+            var term = (text ?? "").Trim().ToUpperInvariant();
+            country = (country ?? "").Trim();
+            genre = (genre ?? "").Trim();
+            var history = section == StationSection.History;
+            var ranked = !history && (sort == 1 || sort == 2);
+            var metadata = country.Length > 0 || bitrate > 0;
+            var source = " FROM stations s" + (history ? " JOIN play_history h ON h.station_id=s.id" : "");
+            const string extensions = " LEFT JOIN station_extensions e ON e.station_id=s.id";
+            var conditions = new List<string>();
+            if (section == StationSection.Favorites) conditions.Add("s.is_favorite=1");
+            if (section == StationSection.Custom) conditions.Add("s.source='custom'");
+            if (term.Length > 0) conditions.Add("(instr(s.search_name,@term)>0 OR radio_match(COALESCE(NULLIF(s.tags,''),s.genre),@term,2)=1)");
+            if (country.Length > 0) conditions.Add("(radio_match(s.country,@country,0)=1 OR radio_match(e.countrycode,@country,0)=1)");
+            if (genre.Length > 0) conditions.Add("radio_match(COALESCE(NULLIF(s.tags,''),s.genre,''),@genre,1)=1");
+            if (bitrate > 0) conditions.Add("e.bitrate>=@bitrate");
+            var where = conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", conditions);
+            var countFrom = source + (metadata ? extensions : "") + where;
+            var from = source + (metadata || ranked ? extensions : "") + where;
             using (var db = Open())
-            using (var tx = db.BeginTransaction())
-            using (var cmd = new SQLiteCommand("SELECT COUNT(*)" + from, db, tx))
+            using (var tx = db.BeginTransaction(System.Data.IsolationLevel.ReadCommitted))
+            using (var cmd = new SQLiteCommand("SELECT COUNT(*)" + countFrom, db, tx))
             {
-                Add(cmd, "@term", (text ?? "").Trim().ToUpperInvariant());
-                Add(cmd, "@country", (country ?? "").Trim()); Add(cmd, "@genre", (genre ?? "").Trim());
-                cmd.Parameters.AddWithValue("@section", (int)section); cmd.Parameters.AddWithValue("@bitrate", Math.Max(0, bitrate));
+                if (term.Length > 0) Add(cmd, "@term", term);
+                if (country.Length > 0) Add(cmd, "@country", country);
+                if (genre.Length > 0) Add(cmd, "@genre", genre);
+                if (bitrate > 0) cmd.Parameters.AddWithValue("@bitrate", bitrate);
                 var total = Convert.ToInt32(cmd.ExecuteScalar());
                 offset = total == 0 ? 0 : Math.Min(offset, ((total - 1) / size) * size);
                 var order = section == StationSection.History ? "h.selected_at DESC,s.id" :

@@ -122,7 +122,7 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="1.52*" /><ColumnDefinition Width="1.98*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
      <ComboBox Tag="country" ToolTip="Страна" AutomationProperties.Name="Страна" TargetUpdated="OnFilterOptionsUpdated" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding CountryOptions, NotifyOnTargetUpdated=True}" SelectedIndex="{Binding CountryFilterIndex, Mode=TwoWay}" Margin="0,0,8,0" />
      <ComboBox Grid.Column="1" Tag="genre" ToolTip="Жанр / тег" AutomationProperties.Name="Жанр / тег" TargetUpdated="OnFilterOptionsUpdated" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding GenreOptions, NotifyOnTargetUpdated=True}" SelectedIndex="{Binding GenreFilterIndex, Mode=TwoWay}" Margin="0,0,8,0" />
-     <ComboBox Grid.Column="2" ToolTip="Минимальный битрейт" AutomationProperties.Name="Минимальный битрейт" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding BitrateOptions}" SelectedValuePath="Value" SelectedValue="{Binding MinimumBitrate, Mode=TwoWay}" Margin="0,0,8,0" />
+     <ComboBox Grid.Column="2" ToolTip="Минимальный битрейт. При выборе порога станции без данных о битрейте скрыты." AutomationProperties.Name="Минимальный битрейт" Style="{StaticResource CatalogFilter}" ItemsSource="{Binding BitrateOptions}" SelectedValuePath="Value" SelectedValue="{Binding MinimumBitrate, Mode=TwoWay}" Margin="0,0,8,0" />
      <ComboBox Grid.Column="3" ToolTip="Сортировка" AutomationProperties.Name="Сортировка" SelectedIndex="{Binding SortMode}" MinHeight="36" Margin="0,0,8,0"><ComboBoxItem><TextBlock Text="Порядок" TextTrimming="CharacterEllipsis" /></ComboBoxItem><ComboBoxItem><TextBlock Text="По голосам" /></ComboBoxItem><ComboBoxItem><TextBlock Text="По кликам" /></ComboBoxItem><ComboBoxItem><TextBlock Text="Популярные"/></ComboBoxItem><ComboBoxItem><TextBlock Text="Подборки по жанрам" TextTrimming="CharacterEllipsis"/></ComboBoxItem></ComboBox>
 <Button Style="{StaticResource Glyph}" Content="&#xE777;" ToolTip="Сбросить фильтры" AutomationProperties.Name="Сбросить фильтры" Command="{Binding ResetFiltersCommand}" Grid.Column="4" Background="{DynamicResource CardBrush}"/>
     </Grid>
@@ -135,9 +135,9 @@
     <StackPanel Grid.Row="2" Margin="0,6">
      <DockPanel Height="30">
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Visibility="{Binding HasMultiplePages, Converter={StaticResource BoolToVisibility}}">
-       <Button Content="&#xE76B;" FontSize="12" ToolTip="Предыдущая страница" Command="{Binding PreviousPageCommand}" Style="{StaticResource Glyph}" Padding="6,1" MinHeight="26" Margin="0" />
+       <Button Content="&#xE76B;" FontSize="12" ToolTip="Предыдущая страница" AutomationProperties.Name="Предыдущая страница" Command="{Binding PreviousPageCommand}" Style="{StaticResource Glyph}" Padding="6,1" MinHeight="26" Margin="0" />
        <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="4,0,10,0" FontSize="11" />
-       <Button Content="&#xE76C;" FontSize="12" ToolTip="Следующая страница" Command="{Binding NextPageCommand}" Style="{StaticResource Glyph}" Padding="6,1" MinHeight="26" Margin="0" />
+       <Button Content="&#xE76C;" FontSize="12" ToolTip="Следующая страница" AutomationProperties.Name="Следующая страница" Command="{Binding NextPageCommand}" Style="{StaticResource Glyph}" Padding="6,1" MinHeight="26" Margin="0" />
       </StackPanel>
       <TextBlock Text="{Binding CatalogStatus}" ToolTip="{Binding CatalogStatus}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
      </DockPanel>
@@ -149,24 +149,24 @@
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
        <DockPanel VerticalAlignment="Center">
         <local:StationLogo Tag="{Binding}" Width="42" Height="42" Margin="0,0,12,0" MouseLeftButtonUp="PlayRow" Cursor="Hand"/>
-        <TextBlock DockPanel.Dock="Right" Margin="10,0,14,0" Text="{Binding AudioDetails}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+        <TextBlock DockPanel.Dock="Right" Margin="10,0,14,0" Text="{Binding AudioDetails}" MaxWidth="135" TextTrimming="CharacterEllipsis" ToolTip="{Binding AudioDetails}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
         <StackPanel><TextBlock Text="{Binding Name}" Cursor="Hand" MouseLeftButtonUp="PlayRow" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
         <TextBlock Text="{Binding DisplayDetails}" Margin="0,2,0,0" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" FontSize="13" />
        </StackPanel></DockPanel>
        <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="0" ToolTip="Избранное">
+        <Button Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="0" ToolTip="Избранное" AutomationProperties.Name="Избранное">
          <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Glyph}"><Setter Property="Content" Value="&#xEB51;" /><Style.Triggers><DataTrigger Binding="{Binding IsFavorite}" Value="True"><Setter Property="Content" Value="&#xEB52;" /><Setter Property="Foreground" Value="{DynamicResource MarkBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style>
         </Button>
 <Button Style="{StaticResource Glyph}" Content="&#xE71B;" ToolTip="Адреса потока" AutomationProperties.Name="Адреса потока" Command="{Binding DataContext.EditStreamsCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
         <StackPanel Orientation="Horizontal"><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Source}" Value="custom"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-         <Button Content="&#xE70F;" ToolTip="Изменить" Command="{Binding DataContext.EditCustomCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Glyph}" />
-         <Button Content="&#xE74D;" ToolTip="Удалить" Command="{Binding DataContext.DeleteCustomCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Glyph}" />
+         <Button Content="&#xE70F;" ToolTip="Изменить" AutomationProperties.Name="Изменить" Command="{Binding DataContext.EditCustomCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Glyph}" />
+         <Button Content="&#xE74D;" ToolTip="Удалить" AutomationProperties.Name="Удалить" Command="{Binding DataContext.DeleteCustomCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Glyph}" />
         </StackPanel>
        </StackPanel>
       </Grid>
      </DataTemplate></ListBox.ItemTemplate>
     </ListBox>
-    <TextBlock Grid.Row="3" Text="{Binding EmptyMessage}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}" />
+    <TextBlock Grid.Row="3" Text="{Binding EmptyMessage}" TextAlignment="Center" Margin="10,0" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}" />
    </Grid>
   </Border>
   <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" CornerRadius="12" Padding="14" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVisibility}}">
@@ -229,9 +229,9 @@
        </MultiDataTrigger></Style.Triggers></Style></StackPanel.Resources>
       <Rectangle Height="5"/><Rectangle Height="14"/><Rectangle Height="9"/><Rectangle Height="3"/>
      </StackPanel>
-     <TextBlock Text="{Binding CurrentStationName}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DockPanel>
+     <TextBlock Text="{Binding CurrentStationName}" ToolTip="{Binding CurrentStationName}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DockPanel>
     <DockPanel>
-     <TextBlock Text="{Binding StatusText}" MaxWidth="156" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0"/>
+     <TextBlock Text="{Binding StatusText}" ToolTip="{Binding StatusText}" MaxWidth="156" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0"/>
      <TextBlock x:Name="Track" Cursor="Hand" Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibility}}" MouseLeftButtonUp="ExpandTrack" Foreground="{DynamicResource MarkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
     </DockPanel>
      </StackPanel>

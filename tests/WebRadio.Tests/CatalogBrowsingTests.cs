@@ -51,6 +51,17 @@ namespace WebRadio.Tests
             var choices = _repo.ReadFilterChoices(); Assert.Contains("Россия",choices[0]); Assert.Contains("ПОП",choices[1]);
         }
         [Fact]
+        public void RankedAndFilteredPagesCountRowsWithoutMetadataCorrectly()
+        {
+            var page = _repo.Browse("", StationSection.All, "", "", 0, 2, 0);
+            Assert.Equal(701, page.Total);
+            Assert.Equal(700, page.First().ClickCount);
+            Assert.Equal(700, _repo.Browse("", StationSection.All, "", "", 64, 0, 0).Total);
+            Assert.Equal(350, _repo.Browse("", StationSection.All, "US", "", 0, 1, 0).Total);
+            Assert.Empty(_repo.Browse("", StationSection.Custom, "", "", 0, 0, 0));
+        }
+
+        [Fact]
         public void HistoryAndFavoritesHydrateOnlyTheirOwnRows()
         {
             var station = _repo.Browse("0699", StationSection.All,"","",0,0,0).Single();

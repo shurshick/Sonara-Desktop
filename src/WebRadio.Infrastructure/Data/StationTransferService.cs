@@ -31,7 +31,7 @@ namespace WebRadio.Infrastructure.Data
         {
             var info = new FileInfo(path);
             if (!info.Exists || info.Length > MaxBytes) throw new InvalidDataException("Файл отсутствует или превышает 5 МБ.");
-            var text = Utf8.GetString(File.ReadAllBytes(path));
+            var text = Utf8.GetString(File.ReadAllBytes(path)).TrimStart('\uFEFF');
             var extension = Path.GetExtension(path).ToLowerInvariant();
             if (extension == ".pls") return ParsePls(text);
             if (extension == ".json") return ParseJson(text);
@@ -44,7 +44,7 @@ namespace WebRadio.Infrastructure.Data
             JObject root;
             try { var token = JToken.Parse(text); if (token is JArray || (token is JObject && token["version"] != null)) return ParseSonara(token); root = token as JObject; if (root == null) throw new JsonException(); }
             catch (JsonException ex) { throw new InvalidDataException("Повреждённый JSON.", ex); }
-            if ((int?)root["format_version"] != 1) throw new InvalidDataException("Неизвестная версия JSON-каталога.");
+            if (root["format_version"]?.Type != JTokenType.Integer || root["format_version"].ToString() != "1") throw new InvalidDataException("Неизвестная версия JSON-каталога.");
             if (!(root["stations"] is JArray rows) || rows.Count > MaxRows)
                 throw new InvalidDataException("Неверный список станций или превышен лимит 2000.");
             var result = new List<RadioStation>();
@@ -52,7 +52,11 @@ namespace WebRadio.Infrastructure.Data
             var credentials = 0;
             foreach (var row in rows)
             {
-                if (!(row is JObject item)) { rejected++; continue; }
+                if (!(row is JObject item) || item.Properties().Any(p =>
+                    (p.Name == "name" || p.Name == "stream_url" || p.Name == "country" || p.Name == "genre" ||
+                     p.Name == "favicon" || p.Name == "station_id") && p.Value.Type != JTokenType.String && p.Value.Type != JTokenType.Null) ||
+                    (item["is_favorite"] != null && item["is_favorite"].Type != JTokenType.Boolean && item["is_favorite"].Type != JTokenType.Null))
+                { rejected++; continue; }
                 var url = ((string)item["stream_url"])?.Trim();
                 if (HasUserInfo(url)) { credentials++; rejected++; continue; }
                 var station = new RadioStation
@@ -116,13 +120,13 @@ namespace WebRadio.Infrastructure.Data
         {
             var rows = SelectSafe(stations).Select(s => new
             {
-                station_id = s.StationUuid, name = s.Name, stream_url = s.StreamUrl,
+                station_id = s.StationUuid, name = s.Name, stream_url = s.GetStreamUrls().FirstOrDefault() ?? s.StreamUrl,
                 country = s.Country, genre = s.Genre, favicon = HasCredentials(s.LogoUrl) ? null : s.LogoUrl,
                 source = s.Source, is_favorite = s.IsFavorite
             });
             return JsonConvert.SerializeObject(new
             {
-                format_version = 1, application_version = "0.8.1", exported_at = DateTime.UtcNow.ToString("O"), stations = rows
+                format_version = 1, application_version = "0.8.2", exported_at = DateTime.UtcNow.ToString("O"), stations = rows
             }, Formatting.Indented);
         }
 
@@ -163,8 +167,8 @@ namespace WebRadio.Infrastructure.Data
             finally { if (File.Exists(temp)) File.Delete(temp); }
         }
 
-        private static IEnumerable<RadioStation> SelectSafe(IEnumerable<RadioStation> stations) =>
-            stations.Where(s => Valid(s) && !HasCredentials(s.StreamUrl) && !s.GetStreamUrls().Any(HasCredentials));
+        public static IEnumerable<RadioStation> SelectSafe(IEnumerable<RadioStation> stations, bool sonara = false) =>
+            stations.Where(s => (sonara ? (s.Source == "custom" || s.IsFavorite) && s.GetStreamUrls().Count > 0 : Valid(s)) && !HasCredentials(s.StreamUrl) && !s.GetStreamUrls().Any(HasCredentials));
 
         private static bool Valid(RadioStation station) => StationDraftValidator.Validate(new StationDraft
         {
@@ -179,7 +183,7 @@ namespace WebRadio.Infrastructure.Data
             var query = uri.Query.TrimStart('?');
             return query.Split('&').Any(part =>
             {
-                var key = part.Split('=')[0].ToLowerInvariant();
+                var key = Uri.UnescapeDataString(part.Split('=')[0]).ToLowerInvariant();
                 return key == "token" || key == "access_token" || key == "password" ||
                     key == "pass" || key == "api_key" || key == "apikey" || key == "auth";
             });

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
@@ -47,15 +46,11 @@ namespace WebRadio.App.Services
             };
             _icon.DoubleClick += OnDoubleClick;
             _menu.Opening += OnMenuOpening;
-            _viewModel.PropertyChanged += OnViewModelChanged;
-            _viewModel.Stations.CollectionChanged += OnStationsChanged;
             UpdateMenu();
         }
 
         private void OnDoubleClick(object sender, EventArgs e) => _open();
         private void OnMenuOpening(object sender, CancelEventArgs e) => UpdateMenu();
-        private void OnViewModelChanged(object sender, PropertyChangedEventArgs e) => UpdateMenu();
-        private void OnStationsChanged(object sender, NotifyCollectionChangedEventArgs e) => UpdateMenu();
 
         private void UpdateMenu()
         {
@@ -74,8 +69,6 @@ namespace WebRadio.App.Services
 
         public void Dispose()
         {
-            _viewModel.PropertyChanged -= OnViewModelChanged;
-            _viewModel.Stations.CollectionChanged -= OnStationsChanged;
             _menu.Opening -= OnMenuOpening;
             _icon.DoubleClick -= OnDoubleClick;
             _icon.Visible = false;

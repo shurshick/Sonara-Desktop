@@ -157,6 +157,12 @@ WHERE id=@id AND source='custom';", db, tx))
             using (var tx = db.BeginTransaction())
             {
                 RemoveMembership(db, tx, stationId);
+                using (var cleanup = new SQLiteCommand(@"DELETE FROM station_extensions WHERE station_id=@id;
+DELETE FROM play_history WHERE station_id=@id;", db, tx))
+                {
+                    Add(cleanup, "@id", stationId);
+                    cleanup.ExecuteNonQuery();
+                }
                 using (var command = new SQLiteCommand("DELETE FROM settings WHERE key=@key", db, tx))
                 {
                     Add(command, "@key", "stream:" + stationId);
@@ -269,6 +275,7 @@ VALUES(@id,NULL,@name,@search,@country,@genre,@url,NULL,NULL,NULL,
                         cmd.ExecuteNonQuery();
                     }
                 }
+                ApplyPendingFavorites(db, tx);
                 Setting(db, tx, "last_web_catalog_update_utc", updatedAtUtc.ToString("O", CultureInfo.InvariantCulture));
                 tx.Commit();
             }
@@ -445,6 +452,7 @@ VALUES(@id,@uuid,@name,@search,@country,@genre,@url,@logo,@logo,'','Импорт
             using (var check = new SQLiteCommand("PRAGMA user_version;", db))
             {
                 var version = Convert.ToInt32(check.ExecuteScalar());
+                if (version > 4) throw new InvalidDataException("База данных создана более новой версией Sonara. Обновите приложение.");
                 if (version > 0 && version < 4) CreateImportBackup();
             }
             using (var tx = db.BeginTransaction())
@@ -467,6 +475,7 @@ verified_at_utc TEXT NOT NULL);", db, tx)) cmd.ExecuteNonQuery();
                 Column(db, tx, columns, "is_favorite", "INTEGER NOT NULL DEFAULT 0");
                 Column(db, tx, columns, "search_name", "TEXT NOT NULL DEFAULT ''");
                 using (var cmd = new SQLiteCommand(@"CREATE UNIQUE INDEX IF NOT EXISTS ux_stations_uuid ON stations(station_uuid);
+CREATE INDEX IF NOT EXISTS ix_stations_browse ON stations(CASE source WHEN 'builtin' THEN 0 ELSE 1 END,country,name,id);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
 UPDATE stations SET source='radio_browser' WHERE source='radio-browser';
 UPDATE stations SET source='custom' WHERE source='user';

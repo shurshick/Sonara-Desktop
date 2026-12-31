@@ -58,7 +58,7 @@ namespace WebRadio.App.ViewModels
             Stations = new ObservableCollection<RadioStation>();
             _volume = player.Volume;
             _statusText = "Готово к воспроизведению";
-            _playCommand = new RelayCommand(TogglePlayback, () => IsPlaying || SelectedStation != null);
+            _playCommand = new RelayCommand(TogglePlayback, () => IsPlaying || IsPlayableStation(SelectedStation));
             PlayCommand = _playCommand;
             _stopCommand = new RelayCommand(Stop, () => State != PlayerState.Stopped);
             StopCommand = _stopCommand;
@@ -167,6 +167,8 @@ namespace WebRadio.App.ViewModels
         {
             get
             {
+                if (MinimumBitrate > 0) return "Нет совпадений. Станции без данных о битрейте скрыты. Попробуйте сбросить фильтры.";
+                if (HasActiveFilters) return "Нет совпадений. Измените или сбросьте фильтры.";
                 if (!string.IsNullOrWhiteSpace(SearchText)) return "По вашему запросу ничего не найдено";
                 if (CurrentSection == StationSection.Favorites) return "В избранном пока нет радиостанций";
                 if (CurrentSection == StationSection.Custom) return "Вы ещё не добавили свои станции";
@@ -234,7 +236,7 @@ namespace WebRadio.App.ViewModels
                     {
                         SavePreferences();
                         if (!_autoSelecting) CancelAutoAdvance(true);
-                        if (IsPlaying && value != null) StartStation(value);
+                        if (IsPlaying && IsPlayableStation(value)) StartStation(value);
                     }
                 }
             }
@@ -351,14 +353,17 @@ namespace WebRadio.App.ViewModels
         {
             CancelAutoAdvance(true);
             CancelSleepTimer();
+            _catalogCancellation.Cancel();
             _searchCancellation?.Cancel();
             _searchCancellation?.Dispose();
+            _searchCancellation = null;
             FlushListening(); _listening = null;
             _player.StateChanged -= OnPlayerStateChanged;
         }
 
         private void QueueSearch(bool debounce, bool resetPage = true)
         {
+            if (_catalogCancellation.IsCancellationRequested) return;
             _searchCancellation?.Cancel();
             _searchCancellation?.Dispose();
             if (resetPage) _pageIndex = 0;
@@ -373,7 +378,7 @@ namespace WebRadio.App.ViewModels
                 if (debounce) await Task.Delay(250, token);
                 var result = await Task.Run(() => BrowseStations(query, section, token:token), token);
                 token.ThrowIfCancellationRequested();
-                ReplaceStations(result, SelectedStation?.Id);
+                ReplaceStations(result, IsPlaying ? _player.CurrentStation?.Id : SelectedStation?.Id);
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
@@ -385,7 +390,7 @@ namespace WebRadio.App.ViewModels
 
         public async Task RefreshAsync()
         {
-            if (IsRefreshing) return;
+            if (IsRefreshing || _catalogCancellation.IsCancellationRequested) return;
             IsRefreshing = true;
             CatalogStatus = "Загрузка каталога…";
             var messages = new System.Collections.Generic.List<string>();
@@ -490,7 +495,7 @@ namespace WebRadio.App.ViewModels
                 var station = await Task.Run(() => _repository.AddCustomStation(draft));
                 if (CurrentSection != StationSection.All && CurrentSection != StationSection.Custom)
                     CurrentSection = StationSection.Custom;
-                await ReloadCurrentSectionAsync();
+                await ReloadAfterTransferAsync();
                 CatalogStatus = "Станция «" + station.Name + "» сохранена.";
             }
             catch (Exception ex)
@@ -526,7 +531,7 @@ namespace WebRadio.App.ViewModels
                     if (IsPlaying) StartStation(updated);
                     OnPropertyChanged(nameof(DisplayStation)); OnPropertyChanged(nameof(HasDisplayStation)); OnPropertyChanged(nameof(FavoriteLabel));
                 }
-                await ReloadCurrentSectionAsync();
+                await ReloadAfterTransferAsync();
                 CatalogStatus = "Станция «" + updated.Name + "» изменена.";
             }
             catch (Exception ex)
@@ -541,17 +546,16 @@ namespace WebRadio.App.ViewModels
             if (station?.Source != "custom" || _dialogs == null || !_dialogs.ConfirmDelete(station)) return;
             try
             {
-                var deletedSelection = SelectedStation?.Id == station.Id;
                 if (_player.CurrentStation?.Id == station.Id) Stop();
                 await Task.Run(() => _repository.DeleteCustomStation(station.Id));
-                await ReloadCurrentSectionAsync();
-                if (deletedSelection)
+                if (SelectedStation?.Id == station.Id)
                 {
                     _suppressSelectionEffects = true;
                     SelectedStation = null;
                     _suppressSelectionEffects = false;
                 }
                 if (_preferences.LastStationId == station.Id) _preferences.LastStationId = null;
+                await ReloadAfterTransferAsync();
                 CatalogStatus = "Станция удалена.";
             }
             catch (Exception ex)
@@ -563,6 +567,7 @@ namespace WebRadio.App.ViewModels
 
         private async Task ReloadCurrentSectionAsync()
         {
+            if (_catalogCancellation.IsCancellationRequested) return;
             _searchCancellation?.Cancel();
             _searchCancellation?.Dispose();
             _searchCancellation = new CancellationTokenSource();
@@ -630,9 +635,7 @@ namespace WebRadio.App.ViewModels
 
         private static bool IsPlayableStation(RadioStation station)
         {
-            var url = string.IsNullOrWhiteSpace(station?.ResolvedUrl) ? station?.StreamUrl : station.ResolvedUrl;
-            return Uri.TryCreate(url, UriKind.Absolute, out var parsed) &&
-                (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps);
+            return station != null && station.GetStreamUrls().Any(StreamUrlValidator.IsValid);
         }
 
         public void SaveWindowPlacement(double left, double top, double width, double height, bool maximized)
@@ -706,7 +709,7 @@ namespace WebRadio.App.ViewModels
                     StatusText = "В эфире";
                     break;
                 case PlayerState.Reconnecting:
-                    StatusText = $"Переподключение: попытка {e.ReconnectAttempt} из 2";
+                    StatusText = e.ReconnectAttempt == 0 ? "Запасной поток…" : $"Переподключение: попытка {e.ReconnectAttempt} из 2";
                     break;
                 case PlayerState.Error:
                     StatusText = "Поток недоступен";

@@ -64,7 +64,8 @@ namespace WebRadio.Tests
                 Assert.Equal(300, vm.Stations.Count); Assert.Equal(701, vm.ResultCount);
                 var last = vm.Stations.Last(); vm.SelectedStation = last;
                 vm.NextStationCommand.Execute(null);
-                await Wait(() => vm.PageLabel == "Страница 2 из 3" && _player.CurrentStation?.Id != last.Id);
+                await Wait(() => vm.PageLabel == "Страница 2 из 3" && _player.CurrentStation?.Id != last.Id &&
+                    _player.CompletedStation == _player.CurrentStation?.Id);
                 Assert.Equal(vm.Stations.First().Id, _player.CurrentStation.Id);
                 Assert.Equal(vm.Stations.First().Id, vm.Database.LoadPreferences().LastStationId);
                 vm.PreviousStationCommand.Execute(null);
